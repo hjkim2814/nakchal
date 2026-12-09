@@ -186,6 +186,7 @@
         <input id="bno" type="text" placeholder="예: R26BK01882599" style="width:220px">
         <input id="bord" type="text" placeholder="차수 (비우면 자동)" style="width:140px">
         <button id="go2" class="main">불러오기</button>
+        <button id="saveBtn" style="display:none" title="인증키 없이도 볼 수 있게, 이 결과를 파일로 저장합니다">교수님용으로 저장</button>
       </div>
       <div class="hint">개찰이 끝난 공고만 결과가 나옵니다. 사정률 = 예정가격 ÷ 기초금액.</div>
       <div id="st2" class="status" style="display:none"></div>
@@ -214,6 +215,8 @@
 <script>
 // 인증키가 없을 때 보여주는 시연용 예시 (공고 목록은 2026-12-09에 실제로 조회한 공개 공고 일부, 개찰결과는 가상의 예시)
 const DEMO = {"rows": [{"bidNtceNm": "서부초 급식실 및 식당 환경개선 전기공사", "bidNtceNo": "R26BK01875189", "bidNtceOrd": "000", "cntrctCnclsMthdNm": "제한경쟁", "ntceInsttNm": "경기도교육청 경기도광주하남교육지원청", "dminsttNm": "경기도교육청 경기도광주하남교육지원청", "presmptPrce": "202399091", "sucsfbidLwltRate": "89.745", "opengDt": "2026-12-11 11:00:00", "bidClseDt": "2026-12-11 10:00:00", "bidNtceDt": "2026-12-03 09:00:00", "_rgnNames": ["경기도"], "_why": "", "_ind": ["전기공사"], "_rg": "경기도", "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01875189&bidPbancOrd=000"}, {"bidNtceNm": "서정고 냉난방개선 전기공사(계속비)", "bidNtceNo": "R26BK01878182", "bidNtceOrd": "000", "cntrctCnclsMthdNm": "제한경쟁", "ntceInsttNm": "경기도교육청 경기도고양교육지원청", "dminsttNm": "경기도교육청 경기도고양교육지원청", "presmptPrce": "195189091", "sucsfbidLwltRate": "89.745", "opengDt": "2026-12-11 11:00:00", "bidClseDt": "2026-12-11 10:00:00", "bidNtceDt": "2026-12-03 09:00:00", "_rgnNames": ["경기도"], "_why": "", "_ind": ["전기공사"], "_rg": "경기도", "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01878182&bidPbancOrd=000"}, {"bidNtceNm": "장곡초 LED조명 교체 전기공사 제한경쟁 입찰공고", "bidNtceNo": "R26BK01878801", "bidNtceOrd": "000", "cntrctCnclsMthdNm": "제한경쟁", "ntceInsttNm": "경기도교육청 경기도시흥교육지원청", "dminsttNm": "경기도교육청 경기도시흥교육지원청", "presmptPrce": "222149091", "sucsfbidLwltRate": "89.745", "opengDt": "2026-12-11 11:00:00", "bidClseDt": "2026-12-11 10:00:00", "bidNtceDt": "2026-12-03 09:00:00", "_rgnNames": ["경기도"], "_why": "", "_ind": ["전기공사"], "_rg": "경기도", "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01878801&bidPbancOrd=000"}, {"bidNtceNm": "2027년 보안등 유지보수공사 1권역(단가계약)", "bidNtceNo": "R26BK01879511", "bidNtceOrd": "000", "cntrctCnclsMthdNm": "수의계약", "ntceInsttNm": "경기도 수원시 팔달구", "dminsttNm": "경기도 수원시 팔달구", "presmptPrce": "81818182", "sucsfbidLwltRate": "89.745", "opengDt": "2026-12-11 11:00:00", "bidClseDt": "2026-12-11 10:00:00", "bidNtceDt": "2026-12-04 09:00:00", "_rgnNames": ["경기도 수원시"], "_why": "", "_ind": ["전기공사"], "_rg": "경기도", "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01879511&bidPbancOrd=000"}, {"bidNtceNm": "돌마2터널(상행) 제연설비 설치공사(전기)", "bidNtceNo": "R26BK01850506", "bidNtceOrd": "000", "cntrctCnclsMthdNm": "일반경쟁", "ntceInsttNm": "경기도 성남시 분당구", "dminsttNm": "경기도 성남시 분당구", "presmptPrce": "1015109091", "sucsfbidLwltRate": "88.745", "opengDt": "2026-12-11 11:00:00", "bidClseDt": "2026-12-11 10:00:00", "bidNtceDt": "2026-11-25 09:00:00", "_rgnNames": [], "_why": "현장: 경기도 성남시 분당구", "_ind": ["전기공사"], "_rg": "경기도", "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01850506&bidPbancOrd=000"}, {"bidNtceNm": "벌원초 냉난방개선 전기공사(계속비)", "bidNtceNo": "R26BK01875905", "bidNtceOrd": "000", "cntrctCnclsMthdNm": "제한경쟁", "ntceInsttNm": "경기도교육청 경기도광주하남교육지원청", "dminsttNm": "경기도교육청 경기도광주하남교육지원청", "presmptPrce": "195915455", "sucsfbidLwltRate": "89.745", "opengDt": "2026-12-11 13:00:00", "bidClseDt": "2026-12-11 11:00:00", "bidNtceDt": "2026-12-03 09:00:00", "_rgnNames": ["경기도"], "_why": "", "_ind": ["전기공사"], "_rg": "경기도", "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01875905&bidPbancOrd=000"}], "pre": [{"compnoRsrvtnPrceSno": "1", "bsisPlnprc": "221070132", "bssamt": "222639000", "drwtNum": "5", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "2", "bsisPlnprc": "219529616", "bssamt": "222639000", "drwtNum": "7", "drwtYn": "Y", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "3", "bsisPlnprc": "223983156", "bssamt": "222639000", "drwtNum": "6", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "4", "bsisPlnprc": "218831306", "bssamt": "222639000", "drwtNum": "6", "drwtYn": "Y", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "5", "bsisPlnprc": "222958549", "bssamt": "222639000", "drwtNum": "5", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "6", "bsisPlnprc": "221442885", "bssamt": "222639000", "drwtNum": "5", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "7", "bsisPlnprc": "218702733", "bssamt": "222639000", "drwtNum": "5", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "8", "bsisPlnprc": "222705219", "bssamt": "222639000", "drwtNum": "6", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "9", "bsisPlnprc": "218520140", "bssamt": "222639000", "drwtNum": "7", "drwtYn": "Y", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "10", "bsisPlnprc": "222048078", "bssamt": "222639000", "drwtNum": "11", "drwtYn": "Y", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "11", "bsisPlnprc": "218808322", "bssamt": "222639000", "drwtNum": "5", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "12", "bsisPlnprc": "218994070", "bssamt": "222639000", "drwtNum": "3", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "13", "bsisPlnprc": "221966801", "bssamt": "222639000", "drwtNum": "4", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "14", "bsisPlnprc": "225549801", "bssamt": "222639000", "drwtNum": "2", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "15", "bsisPlnprc": "219288746", "bssamt": "222639000", "drwtNum": "3", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}], "bid": [{"opengRank": "1", "prcbdrNm": "차오름전력(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00000", "bidprcAmt": "197323047", "bidprcrt": "89.802"}, {"opengRank": "2", "prcbdrNm": "나래전력(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00001", "bidprcAmt": "197337644", "bidprcrt": "89.808"}, {"opengRank": "3", "prcbdrNm": "하늘전기(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00002", "bidprcAmt": "197363971", "bidprcrt": "89.820"}, {"opengRank": "4", "prcbdrNm": "한빛전설(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00003", "bidprcAmt": "197654584", "bidprcrt": "89.952"}, {"opengRank": "5", "prcbdrNm": "바른전력(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00004", "bidprcAmt": "197770245", "bidprcrt": "90.005"}, {"opengRank": "6", "prcbdrNm": "새봄전기(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00005", "bidprcAmt": "197786817", "bidprcrt": "90.013"}, {"opengRank": "7", "prcbdrNm": "아름전설(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00006", "bidprcAmt": "198028242", "bidprcrt": "90.123"}, {"opengRank": "8", "prcbdrNm": "다온전설(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00007", "bidprcAmt": "198129430", "bidprcrt": "90.169"}, {"opengRank": "9", "prcbdrNm": "라온이엔지(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00008", "bidprcAmt": "198510147", "bidprcrt": "90.342"}, {"opengRank": "10", "prcbdrNm": "자연전기(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00009", "bidprcAmt": "198522997", "bidprcrt": "90.348"}, {"opengRank": "11", "prcbdrNm": "마루전기(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00000", "bidprcAmt": "198558366", "bidprcrt": "90.364"}, {"opengRank": "12", "prcbdrNm": "가람전기(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00001", "bidprcAmt": "198795126", "bidprcrt": "90.472"}]};
+// 교수님용으로 저장해 둔 실제 개찰결과 (나라장터 공개 데이터, 인증키 없음)
+const SAVED = [];
 const BID = "https://apis.data.go.kr/1230000/ad/BidPublicInfoService02/";
 const AWD = "https://apis.data.go.kr/1230000/as/ScsbidInfoService/";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -488,18 +491,23 @@ function goAnalyze(no, ord){
   $("#bno").value = no; $("#bord").value = ord || "";
   $$(".tab")[1].click(); $("#go2").click();
 }
-function render2(Pitems, bidders, no, ord){
+function render2(Pitems, bidders, no, ord, extra = {}){
     const p0 = Pitems[0] || {};
-    const bss = +p0.bssamt, pln = +p0.plnprc;
+    const bss = +p0.bssamt || +extra.bss || 0;
+    // 예정가격이 없으면 1순위 업체의 투찰금액 ÷ 투찰률로 거꾸로 계산
+    const r1 = bidders.find(b => String(b.opengRank) === "1" && +b.bidprcrt);
+    const plnCalc = r1 ? Math.round(+r1.bidprcAmt / (+r1.bidprcrt / 100)) : 0;
+    const pln = +p0.plnprc || plnCalc;
+    const plnNote = !+p0.plnprc && plnCalc ? " <small style='font-size:12px;color:var(--mute)'>(역산)</small>" : "";
     const rate = bss && pln ? pln / bss * 100 : NaN;
-    $("#t2").textContent = `${p0.bidNtceNm || no} (${no}-${p0.bidNtceOrd || ord || ""})`;
+    $("#t2").textContent = `${p0.bidNtceNm || extra.title || no} (${no}${(p0.bidNtceOrd || ord) ? "-" + (p0.bidNtceOrd || ord) : ""})`;
     $("#stats2").innerHTML = [
-      ["기초금액", won(bss) + "원"],
-      ["예정가격", won(pln) + "원"],
+      ["기초금액", bss ? won(bss) + "원" : "-"],
+      ["예정가격", (pln ? won(pln) + "원" : "-") + plnNote],
       ["사정률 (예정 ÷ 기초)", pct(rate, 4)],
       ["1순위 업체", esc(bidders.find(b => String(b.opengRank) === "1")?.prcbdrNm || "-")],
       ["참여업체 수", bidders.length.toLocaleString() + "개"],
-      ["실개찰일시", esc(p0.rlOpengDt || "-")]
+      ["실개찰일시", esc(p0.rlOpengDt || extra.opengDt || "-")]
     ].map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
 
     const pre = [...Pitems].sort((a, b) => +a.compnoRsrvtnPrceSno - +b.compnoRsrvtnPrceSno);
@@ -524,15 +532,44 @@ function render2(Pitems, bidders, no, ord){
       </tr>`).join("") + (bidders.length > 300 ? `<tr><td colspan="6" class="c hint">위 300개만 보여 줍니다 (전체 ${bidders.length}개)</td></tr>` : "");
 
     $("#res2").style.display = "block";
+    // 교수님용 저장을 위해 마지막 결과를 기억 (인증키는 넣지 않음)
+    window._last = { no, ord: p0.bidNtceOrd || ord || "", title: p0.bidNtceNm || extra.title || "", bss, opengDt: p0.rlOpengDt || extra.opengDt || "",
+      pre: Pitems.map(x => ({ compnoRsrvtnPrceSno: x.compnoRsrvtnPrceSno, bsisPlnprc: x.bsisPlnprc, drwtYn: x.drwtYn, drwtNum: x.drwtNum, bssamt: x.bssamt, plnprc: x.plnprc, bidNtceNm: x.bidNtceNm, rlOpengDt: x.rlOpengDt })),
+      bid: bidders.map(b => ({ opengRank: b.opengRank, prcbdrNm: b.prcbdrNm, prcbdrBizno: b.prcbdrBizno, bidprcAmt: b.bidprcAmt, bidprcrt: b.bidprcrt })) };
+    $("#saveBtn").style.display = hasKey() ? "inline-block" : "none";
 }
 $("#go2").onclick = async () => {
   const st = $("#st2"); $("#res2").style.display = "none";
-  if (!hasKey()) { $("#bno").value = "DEMO0000001"; $("#bord").value = ""; render2(DEMO.pre, DEMO.bid, "DEMO0000001", ""); status(st, "인증키가 없어서 가상의 예시 개찰결과를 보여 드려요. 업체명·금액은 모두 예시입니다.", "ok"); return; }
+  if (!hasKey()) {
+    const typed = $("#bno").value.trim();
+    // 실제 공고번호를 넣었는데 키가 없으면: 번호는 그대로 두고 키를 넣으라고만 안내 (예시로 바꿔치기하지 않음)
+    const sv = SAVED.find(x => x.no === typed) || (!typed || typed === "DEMO0000001" ? SAVED[0] : null);
+    if (sv) {
+      $("#bno").value = sv.no; $("#bord").value = "";
+      render2(sv.pre, sv.bid.map(b => ({ ...b })), sv.no, sv.ord, { bss: sv.bss, title: sv.title, opengDt: sv.opengDt });
+      status(st, `저장해 둔 실제 나라장터 개찰결과예요 (${sv.no}).` + (SAVED.length > 1 ? `\n다른 저장 사례: ${SAVED.filter(x => x !== sv).map(x => x.no).join(", ")}` : ""), "ok");
+      return;
+    }
+    if (typed && typed !== "DEMO0000001") {
+      $("#key").focus();
+      status(st, `공고번호 ${typed}의 실제 개찰결과를 보려면, 맨 위 ① 인증키 칸에 공공데이터포털 인증키를 붙여넣고 다시 [불러오기]를 눌러 주세요.\n(인증키 없이 예시만 보려면 공고번호 칸을 비우고 [불러오기])`, "err");
+      return;
+    }
+    $("#bno").value = "DEMO0000001"; $("#bord").value = "";
+    render2(DEMO.pre, DEMO.bid, "DEMO0000001", "");
+    status(st, "인증키가 없어서 가상의 예시 개찰결과를 보여 드려요. 업체명·금액은 모두 예시입니다.", "ok");
+    return;
+  }
   try {
     const no = $("#bno").value.trim(); const ord = $("#bord").value.trim();
     if (!no) throw new Error("공고번호를 넣어 주세요.");
     status(st, "복수예가 불러오는 중…");
-    const P = await call(AWD, "getOpengResultListInfoCnstwkPreparPcDetail", { inqryDiv: 2, bidNtceNo: no, bidNtceOrd: ord, numOfRows: 50, pageNo: 1 });
+    // 공사 → 용역 → 물품 순서로 복수예가를 찾아봄
+    let P = { items: [] }, kindNm = "";
+    for (const [op, nm] of [["getOpengResultListInfoCnstwkPreparPcDetail", "공사"], ["getOpengResultListInfoServcPreparPcDetail", "용역"], ["getOpengResultListInfoThngPreparPcDetail", "물품"]]) {
+      P = await call(AWD, op, { inqryDiv: 2, bidNtceNo: no, bidNtceOrd: ord, numOfRows: 50, pageNo: 1 });
+      if (P.items.length) { kindNm = nm; break; }
+    }
     status(st, "참여업체 투찰 불러오는 중…");
     let bidders = [];
     for (let page = 1; page <= 20; page++) {
@@ -540,13 +577,34 @@ $("#go2").onclick = async () => {
       bidders = bidders.concat(B.items);
       if (page * 500 >= B.total || !B.items.length) break;
     }
-    if (!P.items.length && !bidders.length) throw new Error("결과가 없어요. 아직 개찰 전이거나, 공고번호·차수를 확인해 주세요.\n(공사 공고만 지원하는 시험 버전입니다)");
+    if (!P.items.length && !bidders.length) throw new Error("결과가 없어요. 아직 개찰 전이거나, 공고번호·차수를 확인해 주세요.\n(공사·용역·물품 모두 찾아봤어요)");
 
-    render2(P.items, bidders, no, ord);
-    status(st, "완료!", "ok");
+    // 복수예가가 없으면 기초금액만 따로 찾아봄
+    const extra = {};
+    if (!P.items.length) {
+      status(st, "기초금액 찾는 중…");
+      for (const op of ["getBidPblancListInfoCnstwkBsisAmount02", "getBidPblancListInfoServcBsisAmount02", "getBidPblancListInfoThngBsisAmount02"]) {
+        try {
+          const A = await call(BID, op, { inqryDiv: 2, bidNtceNo: no, numOfRows: 10, pageNo: 1 });
+          const a = A.items.find(x => +x.bssamt);
+          if (a) { extra.bss = a.bssamt; extra.title = a.bidNtceNm; break; }
+        } catch (e) {}
+      }
+    }
+    render2(P.items, bidders, no, ord, extra);
+    status(st, "완료!" + (!P.items.length ? " (이 공고는 나라장터가 복수예가를 주지 않아서, 예정가격은 1순위 투찰금액으로 거꾸로 계산했어요)" : ""), "ok");
   } catch (e) { status(st, e.message, "err"); }
 };
 
+
+// ---------- 교수님용 저장: 지금 결과를 파일로 내려받기 (인증키는 들어가지 않음) ----------
+$("#saveBtn").onclick = () => {
+  if (!window._last) return;
+  const blob = new Blob([JSON.stringify(window._last)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = `개찰결과_${window._last.no}.json`; a.click();
+  status($("#st2"), `저장했어요: 개찰결과_${window._last.no}.json (다운로드 폴더). 이 파일을 Claude에게 보내 주면 교수님도 보실 수 있게 홈페이지에 넣어 드려요.`, "ok");
+};
 // ---------- 투찰 10원칙 팝업 ----------
 function openTen(){ $("#ten").classList.add("on"); }
 function closeTen(){
