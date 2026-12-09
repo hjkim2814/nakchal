@@ -4,60 +4,109 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>낙찰의 한 수</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Nanum+Brush+Script&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#f6f4ef; --card:#ffffff; --ink:#1d1d1f; --mute:#6b6b70; --line:#e3e0d8;
-    --accent:#8a1c1c; --accent-soft:#f6e7e5; --blue:#1f4e8c; --ok:#2e7d4f; --warn:#b25e00;
+    --bg:#f8f3fb; --card:#ffffff; --ink:#1f2a37; --mute:#6b7685; --line:#e7dcef;
+    --accent:#7b2d99; --accent-dk:#5e1f78; --accent-soft:#f3e8f8; --navy:#4a1259; --blue:#7b2d99; --ok:#1f8a5b; --warn:#b25e00;
   }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Malgun Gothic","Apple SD Gothic Neo",sans-serif}
-  header{background:#161616;color:#fff;padding:18px 24px}
-  header h1{margin:0;font-size:22px;letter-spacing:-.3px}
-  header h1 b{color:#e8b4ac}
-  header p{margin:4px 0 0;color:#bdbdbd;font-size:14px}
-  main{max-width:1240px;margin:0 auto;padding:20px 16px 60px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:16px}
-  .card h2{margin:0 0 12px;font-size:17px}
-  .row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:8px 0}
-  .lbl{min-width:92px;font-weight:700;color:#333}
+  body{margin:0;background:linear-gradient(180deg,#f1e6f7 0%,#faf6fc 45%,#ffffff 100%) fixed;min-height:100vh;color:var(--ink);font:16px/1.6 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+  header{background:linear-gradient(90deg,#5a0a6b 0%,#7d2a94 40%,#b68acb 75%,#efe3f5 100%);border-bottom:none;padding:26px 24px 22px}
+  header .in{max-width:1240px;margin:0 auto;padding:0 16px}
+  header h1{margin:0;font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:42px;line-height:1.15;letter-spacing:-.5px;color:#ffffff}
+  header h1 b{font-weight:400;color:#ffe066;text-shadow:0 2px 0 #3a0646}
+  header h1 .wish{font-family:"Nanum Brush Script",cursive;font-size:36px;font-weight:400;color:#ffffff;-webkit-text-stroke:1.2px #ffffff;text-shadow:0 2px 4px rgba(40,0,50,.45);margin-left:14px;letter-spacing:1px;display:inline-block;transform:rotate(-4deg);vertical-align:-2px}
+  header p{margin:6px 0 0;color:#f6ecfa;font-size:14.5px;font-weight:600}
+  main{max-width:1240px;margin:0 auto;padding:22px 16px 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:16px;box-shadow:0 1px 3px rgba(74,18,89,.06)}
+  .card h2{margin:0 0 12px;font-size:17px;color:var(--navy)}
+  .row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:9px 0}
+  .lbl{min-width:92px;font-weight:700;color:var(--navy)}
   label.chk{display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
-  input[type=text],input[type=password],input[type=date]{font:inherit;padding:7px 10px;border:1px solid #c9c5bb;border-radius:6px;background:#fff}
+  input[type=checkbox],input[type=radio]{accent-color:var(--accent);width:16px;height:16px}
+  input[type=text],input[type=password],input[type=date],select{font:inherit;padding:8px 11px;border:1px solid #cfd8e3;border-radius:8px;background:#fff;color:var(--ink)}
+  input:focus,select:focus{outline:2px solid #d9b9e8;border-color:var(--accent)}
   input.key{width:min(560px,100%)}
-  button{font:inherit;padding:8px 16px;border-radius:6px;border:1px solid #bdb8ad;background:#fff;cursor:pointer}
-  button:hover{background:#f2efe8}
-  button.main{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700;padding:10px 26px}
-  button.main:hover{background:#6f1515}
-  button.sm{padding:4px 10px;font-size:14px}
+  button{font:inherit;padding:8px 16px;border-radius:8px;border:1px solid #cfd8e3;background:#fff;color:var(--ink);cursor:pointer}
+  button:hover{background:#f1f5fb}
+  button.main{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700;padding:10px 28px}
+  button.main:hover{background:var(--accent-dk)}
+  button.sm{padding:4px 12px;font-size:14px;white-space:nowrap}
+  td .sub.red{color:#d14343}
   .tabs{display:flex;gap:6px;margin-bottom:-1px}
-  .tab{border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;background:#ebe8e0;padding:10px 20px;cursor:pointer;font-weight:700;color:#555}
-  .tab.on{background:var(--card);color:var(--ink)}
+  .tab{border:1px solid var(--line);border-bottom:none;border-radius:12px 12px 0 0;background:#efe4f5;padding:10px 22px;cursor:pointer;font-weight:700;color:var(--mute)}
+  .tab.on{background:var(--card);color:var(--accent)}
   .panel{display:none}.panel.on{display:block}
   .hint{color:var(--mute);font-size:14px}
-  .status{margin:10px 0;padding:10px 14px;border-radius:6px;background:#f1efe9;font-size:15px;white-space:pre-wrap}
-  .status.err{background:#fbeaea;color:#8a1c1c}
-  .status.ok{background:#e8f3ec;color:var(--ok)}
+  .status{margin:12px 0 0;padding:11px 15px;border-radius:10px;background:#f1f5fa;font-size:15px;white-space:pre-wrap}
+  .status.err{background:#fdecec;color:#b42318}
+  .status.ok{background:#f3e8f8;color:#5e1f78}
   table{width:100%;border-collapse:collapse;font-size:14.5px;background:#fff}
-  th{background:#f3f1ea;border-top:2px solid #333;border-bottom:1px solid #ccc;padding:8px 6px;text-align:center;white-space:nowrap}
-  td{border-bottom:1px solid #eceae4;padding:8px 6px;vertical-align:middle}
+  th{background:#f4ebf9;color:var(--navy);border-top:2px solid var(--accent);border-bottom:1px solid #e3d3ec;padding:9px 6px;text-align:center;white-space:nowrap}
+  td{border-bottom:1px solid #edf1f6;padding:9px 6px;vertical-align:middle}
+  tbody tr:hover td{background:#fbf7fd}
   td.c{text-align:center}td.r{text-align:right;font-variant-numeric:tabular-nums}
   td .sub{display:block;color:var(--mute);font-size:13px}
-  td a{color:var(--ink);text-decoration:none;font-weight:600}td a:hover{text-decoration:underline}
-  .red{color:#c62828}.green{color:#2e7d32}.blue{color:var(--blue)}
+  td a{color:var(--navy);text-decoration:none;font-weight:600}td a:hover{color:var(--accent);text-decoration:underline}
+  .red{color:#d14343}.green{color:#2e7d32}.blue{color:var(--blue)}
   tr.pick td{background:var(--accent-soft)}
-  .pill{display:inline-block;font-size:12px;padding:1px 7px;border-radius:10px;background:#eef2f8;color:var(--blue);margin:1px}
+  .pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--accent-soft);color:var(--accent);margin:1px}
   .stats{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 16px}
-  .stat{flex:1 1 170px;border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:#fcfbf8}
-  .stat .k{color:var(--mute);font-size:13px}.stat .v{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
+  .stat{flex:1 1 170px;border:1px solid var(--line);border-radius:12px;padding:13px 15px;background:linear-gradient(180deg,#fff,#faf5fc)}
+  .stat .k{color:var(--mute);font-size:13px}.stat .v{font-size:21px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+  /* 투찰 10원칙 팝업 */
+  .tenbtn{float:right;margin-top:-44px;background:#4a1259;color:#fff;border:1px solid #4a1259;box-shadow:0 2px 6px rgba(0,0,0,.15);border-radius:20px;padding:6px 16px;font-weight:700}
+  .tenbtn:hover{background:#360c42}
+  @media (max-width:700px){.tenbtn{float:none;margin:12px 0 0}}
+  .mask{position:fixed;inset:0;background:rgba(40,10,50,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+  .mask.on{display:flex}
+  .modal{background:#fff;border-radius:16px;max-width:480px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  .modal .top{background:linear-gradient(90deg,#141f4a 0%,#1f2f6b 55%,#2e4288 100%);color:#fff;padding:13px 18px;border-radius:16px 16px 0 0}
+  .modal .top h3{margin:0;font-size:17px;letter-spacing:-.4px}.modal .top h3 b{color:#ffe066;font-size:21px}
+  .modal .top p{margin:2px 0 0;font-size:12px;color:#d6defa}
+  .modal ol{list-style:none;margin:0;padding:4px 18px 0;counter-reset:n}
+  .modal li{counter-increment:n;display:grid;grid-template-columns:26px 1fr;gap:0 8px;padding:5px 0;line-height:1.35;border-bottom:1px solid #edf5f0}
+  .modal li:before{content:counter(n);grid-row:span 2;width:22px;height:22px;font-size:12px;border-radius:50%;background:#1f2f6b;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .modal li b{color:#1f2f6b;font-size:13.5px}.modal li span{color:var(--mute);font-size:11.5px}
+  .modal .bot button.main{background:#1f2f6b;border-color:#1f2f6b;padding:6px 20px;font-size:14px}.modal .bot .hint{font-size:12.5px}.modal .bot button.main:hover{background:#141f4a}
+  .modal .bot input{accent-color:#1f2f6b}
+  .modal li{border-bottom-color:#eef0f7}
+  .modal .bot{display:flex;justify-content:space-between;align-items:center;padding:8px 18px 12px;gap:10px;flex-wrap:wrap}
   .tblwrap{overflow-x:auto}
   .two{display:grid;grid-template-columns:1fr 1.6fr;gap:16px}
   @media (max-width:900px){.two{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header>
-  <h1>낙찰의 <b>한 수</b></h1>
-  <p>나라장터 공식 데이터(공공데이터포털 OpenAPI)로 내 면허·지역에 맞는 공고를 찾고, 발주처 사정률과 경쟁사 투찰을 봅니다. 인증키가 없으면 시연용 예시로 동작합니다.</p>
-</header>
+<header><div class="in">
+  <h1>낙찰의 <b>한 수</b> <span class="wish">낙찰 기원합니다</span></h1>
+  <p>나라장터 공식 데이터(공공데이터포털 OpenAPI)로 내 면허·지역에 맞는 공고를 찾고, 발주처 사정률과 경쟁사 투찰을 봅니다.</p>
+  <button class="tenbtn" onclick="openTen()">투찰 10원칙</button>
+</div></header>
+<div id="ten" class="mask" onclick="if(event.target===this)closeTen()">
+  <div class="modal" role="dialog" aria-label="투찰 10원칙">
+    <div class="top"><h3>낙찰의 한 수 · 투찰 <b>10</b>원칙</h3><p>검색하기 전에 한 번 더 새겨 두기</p></div>
+    <ol>
+      <li><b>하루 한 건은 꼭 분석하라</b><span>새 공고가 없으면 지난 공고로라도 감을 유지한다</span></li>
+      <li><b>발주처마다 복수예가 사정률 범위부터 확인하라</b><span>같은 업종이라도 발주처마다 범위가 다르다</span></li>
+      <li><b>사정률은 100%를 기준선으로 놓고 본다</b><span>예) 100.1455% / 99.3953%</span></li>
+      <li><b>사정률을 '맞힌다'는 생각은 버려라</b><span>예정가격은 추첨으로 정해진다 — 확률을 높이는 싸움이다</span></li>
+      <li><b>경쟁이 약한 구간을 찾아라</b><span>참여업체가 적게 몰린 지점이 기회다</span></li>
+      <li><b>지난 개찰 통계로 자리를 고르고, 소수점 둘째 자리까지 다듬어라</b><span>확률 높은 위치를 먼저 정하고 세밀하게 조정한다</span></li>
+      <li><b>기준과 전략을 정하고 투찰하라</b><span>감이 아니라 근거로 쓴다</span></li>
+      <li><b>발주처별 낙찰률 패턴을 파악하라</b><span>발주처마다 상한선·하한선의 버릇이 있다</span></li>
+      <li><b>경쟁사를 분석해 그들보다 유리한 지점에 투찰하라</b><span>누가 어디에 몰리는지 알면 빈틈이 보인다</span></li>
+      <li><b>최근 개찰 결과를 바로바로 반영하라</b><span>데이터가 최신일수록 확률은 올라간다</span></li>
+    </ol>
+    <div class="bot">
+      <label class="chk hint"><input id="tenHide" type="checkbox"> 오늘 하루 보지 않기</label>
+      <button class="main" onclick="closeTen()">확인</button>
+    </div>
+  </div>
+</div>
 <main>
 
   <div class="card">
@@ -149,7 +198,7 @@
           <div>
             <h2>복수예가 15개</h2>
             <div class="tblwrap"><table><thead><tr><th>순번</th><th>예비가격</th><th>사정률</th><th>추첨</th></tr></thead><tbody id="tbP"></tbody></table></div>
-            <div class="hint" style="margin-top:6px">분홍 줄 = 추첨되어 예정가격에 들어간 예가</div>
+            <div class="hint" style="margin-top:6px">연보라 줄 = 추첨되어 예정가격에 들어간 예가</div>
           </div>
           <div>
             <h2>참여업체 투찰 (<span id="nb"></span>)</h2>
@@ -423,9 +472,9 @@ function render1(rows){
           <span class="sub">${esc(it.bidNtceNo)}-${esc(it.bidNtceOrd)} · ${esc(it.cntrctCnclsMthdNm || "")} · 입력 ${esc((it.bidNtceDt || "").slice(2,10))}</span></td>
       <td class="c">${[...it._ind].map(x => `<span class="pill">${esc(x)}</span>`).join("")}
           <span class="sub blue">${esc((it._rgnNames && it._rgnNames.length ? it._rgnNames.join(", ") : it._rg))}</span>
-          ${it._why ? `<span class="sub" style="color:#8a1c1c">전국 공고 · ${esc(it._why)}</span>` : ""}
+          ${it._why ? `<span class="sub" style="color:#d14343">전국 공고 · ${esc(it._why)}</span>` : ""}
           ${[it.jntcontrctDutyRgnNm1, it.jntcontrctDutyRgnNm2, it.jntcontrctDutyRgnNm3].filter(Boolean).length
-            ? `<span class="sub" style="color:#8a1c1c">공동의무: ${esc([it.jntcontrctDutyRgnNm1, it.jntcontrctDutyRgnNm2, it.jntcontrctDutyRgnNm3].filter(Boolean).join(", "))}</span>` : ""}</td>
+            ? `<span class="sub" style="color:#d14343">공동의무: ${esc([it.jntcontrctDutyRgnNm1, it.jntcontrctDutyRgnNm2, it.jntcontrctDutyRgnNm3].filter(Boolean).join(", "))}</span>` : ""}</td>
       <td>${esc(it.ntceInsttNm)}<span class="sub blue">${esc(it.dminsttNm)}</span></td>
       <td class="r">${won(it.presmptPrce)}</td>
       <td class="c">${it.sucsfbidLwltRate ? esc(it.sucsfbidLwltRate) + "%" : "-"}</td>
@@ -497,6 +546,15 @@ $("#go2").onclick = async () => {
     status(st, "완료!", "ok");
   } catch (e) { status(st, e.message, "err"); }
 };
+
+// ---------- 투찰 10원칙 팝업 ----------
+function openTen(){ $("#ten").classList.add("on"); }
+function closeTen(){
+  if ($("#tenHide").checked) { try { localStorage.setItem("tenHide", ymd(new Date())); } catch(e){} }
+  $("#ten").classList.remove("on");
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeTen(); });
+(function(){ let h = null; try { h = localStorage.getItem("tenHide"); } catch(e){} if (h !== ymd(new Date())) openTen(); })();
 </script>
 </body>
 </html>
