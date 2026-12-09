@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>낙찰의 한 수</title>
+<style>
+  :root{
+    --bg:#f6f4ef; --card:#ffffff; --ink:#1d1d1f; --mute:#6b6b70; --line:#e3e0d8;
+    --accent:#8a1c1c; --accent-soft:#f6e7e5; --blue:#1f4e8c; --ok:#2e7d4f; --warn:#b25e00;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+  header{background:#161616;color:#fff;padding:18px 24px}
+  header h1{margin:0;font-size:22px;letter-spacing:-.3px}
+  header h1 b{color:#e8b4ac}
+  header p{margin:4px 0 0;color:#bdbdbd;font-size:14px}
+  main{max-width:1240px;margin:0 auto;padding:20px 16px 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:16px}
+  .card h2{margin:0 0 12px;font-size:17px}
+  .row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:8px 0}
+  .lbl{min-width:92px;font-weight:700;color:#333}
+  label.chk{display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+  input[type=text],input[type=password],input[type=date]{font:inherit;padding:7px 10px;border:1px solid #c9c5bb;border-radius:6px;background:#fff}
+  input.key{width:min(560px,100%)}
+  button{font:inherit;padding:8px 16px;border-radius:6px;border:1px solid #bdb8ad;background:#fff;cursor:pointer}
+  button:hover{background:#f2efe8}
+  button.main{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700;padding:10px 26px}
+  button.main:hover{background:#6f1515}
+  button.sm{padding:4px 10px;font-size:14px}
+  .tabs{display:flex;gap:6px;margin-bottom:-1px}
+  .tab{border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;background:#ebe8e0;padding:10px 20px;cursor:pointer;font-weight:700;color:#555}
+  .tab.on{background:var(--card);color:var(--ink)}
+  .panel{display:none}.panel.on{display:block}
+  .hint{color:var(--mute);font-size:14px}
+  .status{margin:10px 0;padding:10px 14px;border-radius:6px;background:#f1efe9;font-size:15px;white-space:pre-wrap}
+  .status.err{background:#fbeaea;color:#8a1c1c}
+  .status.ok{background:#e8f3ec;color:var(--ok)}
+  table{width:100%;border-collapse:collapse;font-size:14.5px;background:#fff}
+  th{background:#f3f1ea;border-top:2px solid #333;border-bottom:1px solid #ccc;padding:8px 6px;text-align:center;white-space:nowrap}
+  td{border-bottom:1px solid #eceae4;padding:8px 6px;vertical-align:middle}
+  td.c{text-align:center}td.r{text-align:right;font-variant-numeric:tabular-nums}
+  td .sub{display:block;color:var(--mute);font-size:13px}
+  td a{color:var(--ink);text-decoration:none;font-weight:600}td a:hover{text-decoration:underline}
+  .red{color:#c62828}.green{color:#2e7d32}.blue{color:var(--blue)}
+  tr.pick td{background:var(--accent-soft)}
+  .pill{display:inline-block;font-size:12px;padding:1px 7px;border-radius:10px;background:#eef2f8;color:var(--blue);margin:1px}
+  .stats{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 16px}
+  .stat{flex:1 1 170px;border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:#fcfbf8}
+  .stat .k{color:var(--mute);font-size:13px}.stat .v{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
+  .tblwrap{overflow-x:auto}
+  .two{display:grid;grid-template-columns:1fr 1.6fr;gap:16px}
+  @media (max-width:900px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>낙찰의 <b>한 수</b></h1>
+  <p>나라장터 공식 데이터(공공데이터포털 OpenAPI)로 내 면허·지역에 맞는 공고를 찾고, 발주처 사정률과 경쟁사 투찰을 봅니다. 인증키가 없으면 시연용 예시로 동작합니다.</p>
+</header>
+<main>
+
+  <div class="card">
+    <h2>① 인증키</h2>
+    <div class="row">
+      <input id="key" class="key" type="password" placeholder="공공데이터포털 마이페이지의 일반 인증키(Decoding)를 붙여넣으세요">
+      <label class="chk"><input id="remember" type="checkbox"> 이 컴퓨터에 기억하기</label>
+    </div>
+    <div class="hint">인증키는 이 컴퓨터의 브라우저에서만 쓰이고, 나라장터 데이터 서버(apis.data.go.kr) 말고는 어디에도 보내지 않습니다.</div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab on" data-t="p1">공고 검색</div>
+    <div class="tab" data-t="p2">개찰결과 · 사정률</div>
+  </div>
+
+  <!-- 공고 검색 -->
+  <section id="p1" class="panel on">
+    <div class="card" style="border-top-left-radius:0">
+      <div class="row"><span class="lbl">업종</span>
+        <label class="chk"><input type="checkbox" class="ind" value="전기공사" checked> 전기공사업</label>
+        <label class="chk"><input type="checkbox" class="ind" value="상하수도"> 상하수도설비</label>
+        <label class="chk"><input type="checkbox" class="ind" value="조경식재"> 조경식재</label>
+        <label class="chk"><input type="checkbox" class="ind" value="도장"> 도장</label>
+        <label class="chk"><input type="checkbox" class="ind" value="방수"> 방수</label>
+        <input id="indEtc" type="text" placeholder="직접 입력 (예: 소방)" style="width:160px">
+      </div>
+      <div class="row"><span class="lbl">지역제한</span>
+        <label class="chk"><input type="checkbox" class="rgn" value="41" data-n="경기도" checked> 경기</label>
+        <label class="chk"><input type="checkbox" class="rgn" value="11" data-n="서울특별시"> 서울</label>
+        <label class="chk"><input type="checkbox" class="rgn" value="28" data-n="인천광역시"> 인천</label>
+        <label class="chk"><input type="checkbox" class="rgn" value="00" data-n="전국"> 전국(제한 없음)</label>
+      </div>
+      <div class="row"><span class="lbl">범위</span>
+        <label class="chk"><input type="radio" name="scope" value="gw" checked> 관내만</label>
+        <label class="chk"><input type="radio" name="scope" value="both"> 관내 + 시·군·구</label>
+        <label class="chk"><input type="radio" name="scope" value="sgg"> 시·군·구만</label>
+        <label class="chk"><input type="radio" name="scope" value="all"> 거르지 않음</label>
+      </div>
+      <div class="row"><span class="lbl">시·군·구</span>
+        <input id="sgg" type="text" placeholder="예: 수원 (여러 개는 쉼표: 수원, 성남)" style="width:280px">
+        <span class="hint">관내 = 시·도 전체 제한 공고 (시흥시·안산시처럼 시·군·구로 막힌 공고는 빠짐)</span>
+      </div>
+      <div class="row"><span class="lbl">기간</span>
+        <select id="dkind" style="font:inherit;padding:7px 8px;border:1px solid #c9c5bb;border-radius:6px;background:#fff">
+          <option value="close">투찰마감일</option>
+          <option value="pub">입력일 (공고 게시일)</option>
+          <option value="begin">입찰개시일</option>
+          <option value="openg">개찰일</option>
+        </select>
+        <input id="d1" type="date"> ~ <input id="d2" type="date">
+        <button class="sm" data-days="0">1일</button>
+        <button class="sm" data-days="2">3일</button>
+        <button class="sm" data-days="6">7일</button>
+        <button class="sm" data-days="30">1개월</button>
+      </div>
+      <div class="row"><button id="go" class="main">검색</button><button id="diag">연결 진단</button><span id="calls" class="hint"></span></div>
+      <div id="st1" class="status" style="display:none"></div>
+    </div>
+    <div class="card" id="res1" style="display:none">
+      <div class="row" style="justify-content:space-between;margin-top:0">
+        <b id="cnt1"></b>
+        <span class="hint">공고명을 누르면 나라장터 공고로, [분석]을 누르면 개찰결과 탭으로 갑니다.</span>
+      </div>
+      <div class="tblwrap"><table>
+        <thead><tr><th>#</th><th>공고명 / 공고번호</th><th>업종 · 지역</th><th>공고기관 / 수요기관</th><th>추정가격</th><th>낙찰하한율</th><th>개찰일시 / 투찰마감</th><th></th></tr></thead>
+        <tbody id="tb1"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- 개찰결과 -->
+  <section id="p2" class="panel">
+    <div class="card" style="border-top-left-radius:0">
+      <div class="row">
+        <span class="lbl">공고번호</span>
+        <input id="bno" type="text" placeholder="예: R26BK01882599" style="width:220px">
+        <input id="bord" type="text" placeholder="차수 (비우면 자동)" style="width:140px">
+        <button id="go2" class="main">불러오기</button>
+      </div>
+      <div class="hint">개찰이 끝난 공고만 결과가 나옵니다. 사정률 = 예정가격 ÷ 기초금액.</div>
+      <div id="st2" class="status" style="display:none"></div>
+    </div>
+    <div id="res2" style="display:none">
+      <div class="card">
+        <h2 id="t2"></h2>
+        <div class="stats" id="stats2"></div>
+        <div class="two">
+          <div>
+            <h2>복수예가 15개</h2>
+            <div class="tblwrap"><table><thead><tr><th>순번</th><th>예비가격</th><th>사정률</th><th>추첨</th></tr></thead><tbody id="tbP"></tbody></table></div>
+            <div class="hint" style="margin-top:6px">분홍 줄 = 추첨되어 예정가격에 들어간 예가</div>
+          </div>
+          <div>
+            <h2>참여업체 투찰 (<span id="nb"></span>)</h2>
+            <div class="tblwrap"><table><thead><tr><th>순위</th><th>업체명</th><th>사업자번호</th><th>투찰금액</th><th>투찰률<br><small>(예정가 대비)</small></th><th>기초금액<br>대비</th></tr></thead><tbody id="tbB"></tbody></table></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+// 인증키가 없을 때 보여주는 시연용 예시 (공고 목록은 2026-12-09에 실제로 조회한 공개 공고 일부, 개찰결과는 가상의 예시)
+const DEMO = {"rows": [{"bidNtceNm": "서부초 급식실 및 식당 환경개선 전기공사", "bidNtceNo": "R26BK01875189", "bidNtceOrd": "000", "cntrctCnclsMthdNm": "제한경쟁", "ntceInsttNm": "경기도교육청 경기도광주하남교육지원청", "dminsttNm": "경기도교육청 경기도광주하남교육지원청", "presmptPrce": "202399091", "sucsfbidLwltRate": "89.745", "opengDt": "2026-12-11 11:00:00", "bidClseDt": "2026-12-11 10:00:00", "bidNtceDt": "2026-12-03 09:00:00", "_rgnNames": ["경기도"], "_why": "", "_ind": ["전기공사"], "_rg": "경기도", "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01875189&bidPbancOrd=000"}, {"bidNtceNm": "서정고 냉난방개선 전기공사(계속비)", "bidNtceNo": "R26BK01878182", "bidNtceOrd": "000", "cntrctCnclsMthdNm": "제한경쟁", "ntceInsttNm": "경기도교육청 경기도고양교육지원청", "dminsttNm": "경기도교육청 경기도고양교육지원청", "presmptPrce": "195189091", "sucsfbidLwltRate": "89.745", "opengDt": "2026-12-11 11:00:00", "bidClseDt": "2026-12-11 10:00:00", "bidNtceDt": "2026-12-03 09:00:00", "_rgnNames": ["경기도"], "_why": "", "_ind": ["전기공사"], "_rg": "경기도", "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01878182&bidPbancOrd=000"}, {"bidNtceNm": "장곡초 LED조명 교체 전기공사 제한경쟁 입찰공고", "bidNtceNo": "R26BK01878801", "bidNtceOrd": "000", "cntrctCnclsMthdNm": "제한경쟁", "ntceInsttNm": "경기도교육청 경기도시흥교육지원청", "dminsttNm": "경기도교육청 경기도시흥교육지원청", "presmptPrce": "222149091", "sucsfbidLwltRate": "89.745", "opengDt": "2026-12-11 11:00:00", "bidClseDt": "2026-12-11 10:00:00", "bidNtceDt": "2026-12-03 09:00:00", "_rgnNames": ["경기도"], "_why": "", "_ind": ["전기공사"], "_rg": "경기도", "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01878801&bidPbancOrd=000"}, {"bidNtceNm": "2027년 보안등 유지보수공사 1권역(단가계약)", "bidNtceNo": "R26BK01879511", "bidNtceOrd": "000", "cntrctCnclsMthdNm": "수의계약", "ntceInsttNm": "경기도 수원시 팔달구", "dminsttNm": "경기도 수원시 팔달구", "presmptPrce": "81818182", "sucsfbidLwltRate": "89.745", "opengDt": "2026-12-11 11:00:00", "bidClseDt": "2026-12-11 10:00:00", "bidNtceDt": "2026-12-04 09:00:00", "_rgnNames": ["경기도 수원시"], "_why": "", "_ind": ["전기공사"], "_rg": "경기도", "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01879511&bidPbancOrd=000"}, {"bidNtceNm": "돌마2터널(상행) 제연설비 설치공사(전기)", "bidNtceNo": "R26BK01850506", "bidNtceOrd": "000", "cntrctCnclsMthdNm": "일반경쟁", "ntceInsttNm": "경기도 성남시 분당구", "dminsttNm": "경기도 성남시 분당구", "presmptPrce": "1015109091", "sucsfbidLwltRate": "88.745", "opengDt": "2026-12-11 11:00:00", "bidClseDt": "2026-12-11 10:00:00", "bidNtceDt": "2026-11-25 09:00:00", "_rgnNames": [], "_why": "현장: 경기도 성남시 분당구", "_ind": ["전기공사"], "_rg": "경기도", "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01850506&bidPbancOrd=000"}, {"bidNtceNm": "벌원초 냉난방개선 전기공사(계속비)", "bidNtceNo": "R26BK01875905", "bidNtceOrd": "000", "cntrctCnclsMthdNm": "제한경쟁", "ntceInsttNm": "경기도교육청 경기도광주하남교육지원청", "dminsttNm": "경기도교육청 경기도광주하남교육지원청", "presmptPrce": "195915455", "sucsfbidLwltRate": "89.745", "opengDt": "2026-12-11 13:00:00", "bidClseDt": "2026-12-11 11:00:00", "bidNtceDt": "2026-12-03 09:00:00", "_rgnNames": ["경기도"], "_why": "", "_ind": ["전기공사"], "_rg": "경기도", "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01875905&bidPbancOrd=000"}], "pre": [{"compnoRsrvtnPrceSno": "1", "bsisPlnprc": "221070132", "bssamt": "222639000", "drwtNum": "5", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "2", "bsisPlnprc": "219529616", "bssamt": "222639000", "drwtNum": "7", "drwtYn": "Y", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "3", "bsisPlnprc": "223983156", "bssamt": "222639000", "drwtNum": "6", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "4", "bsisPlnprc": "218831306", "bssamt": "222639000", "drwtNum": "6", "drwtYn": "Y", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "5", "bsisPlnprc": "222958549", "bssamt": "222639000", "drwtNum": "5", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "6", "bsisPlnprc": "221442885", "bssamt": "222639000", "drwtNum": "5", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "7", "bsisPlnprc": "218702733", "bssamt": "222639000", "drwtNum": "5", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "8", "bsisPlnprc": "222705219", "bssamt": "222639000", "drwtNum": "6", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "9", "bsisPlnprc": "218520140", "bssamt": "222639000", "drwtNum": "7", "drwtYn": "Y", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "10", "bsisPlnprc": "222048078", "bssamt": "222639000", "drwtNum": "11", "drwtYn": "Y", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "11", "bsisPlnprc": "218808322", "bssamt": "222639000", "drwtNum": "5", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "12", "bsisPlnprc": "218994070", "bssamt": "222639000", "drwtNum": "3", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "13", "bsisPlnprc": "221966801", "bssamt": "222639000", "drwtNum": "4", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "14", "bsisPlnprc": "225549801", "bssamt": "222639000", "drwtNum": "2", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "15", "bsisPlnprc": "219288746", "bssamt": "222639000", "drwtNum": "3", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}], "bid": [{"opengRank": "1", "prcbdrNm": "차오름전력(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00000", "bidprcAmt": "197323047", "bidprcrt": "89.802"}, {"opengRank": "2", "prcbdrNm": "나래전력(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00001", "bidprcAmt": "197337644", "bidprcrt": "89.808"}, {"opengRank": "3", "prcbdrNm": "하늘전기(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00002", "bidprcAmt": "197363971", "bidprcrt": "89.820"}, {"opengRank": "4", "prcbdrNm": "한빛전설(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00003", "bidprcAmt": "197654584", "bidprcrt": "89.952"}, {"opengRank": "5", "prcbdrNm": "바른전력(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00004", "bidprcAmt": "197770245", "bidprcrt": "90.005"}, {"opengRank": "6", "prcbdrNm": "새봄전기(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00005", "bidprcAmt": "197786817", "bidprcrt": "90.013"}, {"opengRank": "7", "prcbdrNm": "아름전설(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00006", "bidprcAmt": "198028242", "bidprcrt": "90.123"}, {"opengRank": "8", "prcbdrNm": "다온전설(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00007", "bidprcAmt": "198129430", "bidprcrt": "90.169"}, {"opengRank": "9", "prcbdrNm": "라온이엔지(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00008", "bidprcAmt": "198510147", "bidprcrt": "90.342"}, {"opengRank": "10", "prcbdrNm": "자연전기(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00009", "bidprcAmt": "198522997", "bidprcrt": "90.348"}, {"opengRank": "11", "prcbdrNm": "마루전기(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00000", "bidprcAmt": "198558366", "bidprcrt": "90.364"}, {"opengRank": "12", "prcbdrNm": "가람전기(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00001", "bidprcAmt": "198795126", "bidprcrt": "90.472"}]};
+const BID = "https://apis.data.go.kr/1230000/ad/BidPublicInfoService02/";
+const AWD = "https://apis.data.go.kr/1230000/as/ScsbidInfoService/";
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+let callCount = 0;
+
+// ---------- 인증키 기억 ----------
+try { const k = localStorage.getItem("g2bKey"); if (k) { $("#key").value = k; $("#remember").checked = true; } } catch(e){}
+function saveKey(){ try { if ($("#remember").checked) localStorage.setItem("g2bKey", $("#key").value.trim()); else localStorage.removeItem("g2bKey"); } catch(e){} }
+$("#remember").addEventListener("change", saveKey);
+
+// ---------- 탭 ----------
+$$(".tab").forEach(t => t.onclick = () => {
+  $$(".tab").forEach(x => x.classList.toggle("on", x === t));
+  $$(".panel").forEach(p => p.classList.toggle("on", p.id === t.dataset.t));
+});
+
+// ---------- 날짜 ----------
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const api12 = (d, end) => `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}${end ? "2359" : "0000"}`;
+// 입력일은 지난 날짜만 의미가 있어서 오늘부터 거꾸로, 나머지는 오늘부터 앞으로 잡음
+function setDays(n){
+  const a = new Date(), b = new Date();
+  if ($("#dkind") && $("#dkind").value === "pub") a.setDate(b.getDate() - n); else b.setDate(a.getDate() + n);
+  $("#d1").value = ymd(a); $("#d2").value = ymd(b);
+}
+$$("button[data-days]").forEach(b => b.onclick = () => setDays(+b.dataset.days));
+setDays(6);
+$("#dkind").onchange = () => setDays(6);
+
+// ---------- 공통 호출 ----------
+const hasKey = () => !!$("#key").value.trim();
+function keyParam(){
+  const k = $("#key").value.trim();
+  if (!k) throw new Error("인증키를 먼저 넣어 주세요.");
+  saveKey();
+  return k.includes("%") ? k : encodeURIComponent(k);   // Encoding 키를 넣어도 동작
+}
+// 서버가 '초당 호출 수'를 제한해서, 호출 사이에 간격을 두고, 걸리면 잠깐 쉬었다가 다시 부릅니다.
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+// 호출 '시작'만 0.25초 간격으로 줄 세우고, 응답은 기다리지 않고 여러 개를 동시에 받음 → 훨씬 빠름
+let nextSlot = 0;
+async function gate(){
+  const now = Date.now(), t = Math.max(now, nextSlot);
+  nextSlot = t + 250;
+  if (t > now) await sleep(t - now);
+}
+async function call(base, op, params, tries = 0){
+  await gate();
+  try { return await call1(base, op, params); }
+  catch (e) {
+    if (e.perSec && tries < 4) { await sleep(1500 * (tries + 1)); return call(base, op, params, tries + 1); }
+    throw e;
+  }
+}
+async function call1(base, op, params){
+  const q = Object.entries(params).filter(([,v]) => v !== "" && v != null)
+              .map(([k,v]) => `${k}=${encodeURIComponent(v)}`).join("&");
+  const url = `${base}${op}?type=json&${q}&serviceKey=${keyParam()}`;
+  callCount++; $("#calls").textContent = `오늘 이 화면에서 부른 횟수: ${callCount}회 (하루 한도 1,000회)`;
+  let r;
+  try { r = await fetch(url, { cache: "no-store" }); }
+  catch(e){ throw new Error("서버에 연결하지 못했어요. 인터넷 연결을 확인하거나, 브라우저가 막았을 수 있어요.\n(" + e.message + ")"); }
+  const txt = await r.text();
+  window._raw = txt;
+  let j; try { j = JSON.parse(txt); } catch(e){ throw new Error("응답을 읽지 못했어요: " + txt.slice(0, 200)); }
+  const err = j.OpenAPI_ServiceResponse?.cmmMsgHeader;
+  if (err) {
+    const ex = new Error(errKo(err.errMsg) + ` (${err.returnAuthMsg || err.errMsg})`);
+    if (/PER_SECOND|초당/.test((err.errMsg || "") + (err.returnAuthMsg || ""))) ex.perSec = true;
+    throw ex;
+  }
+  const res = j.response || j;
+  const code = res.header?.resultCode;
+  if (code && code !== "00") throw new Error(`나라장터 서버 오류 ${code}: ${res.header.resultMsg}`);
+  const body = res.body || {};
+  let items = body.items;
+  if (!items) items = [];
+  else if (items.item) items = Array.isArray(items.item) ? items.item : [items.item];
+  else if (!Array.isArray(items)) items = [items];
+  return { items, total: +body.totalCount || 0 };
+}
+function errKo(m){
+  return ({
+    SERVICE_KEY_IS_NOT_REGISTERED_ERROR: "인증키가 등록되지 않았어요. 키를 다시 복사하거나, 신청 직후라면 1~2시간 뒤 다시 해 보세요",
+    SERVICE_ACCESS_DENIED_ERROR: "이 서비스 활용신청이 안 되어 있어요",
+    LIMITED_NUMBER_OF_SERVICE_REQUESTS_EXCEEDS_ERROR: "오늘 호출 한도(1,000회)를 넘었어요",
+    LIMITED_NUMBER_OF_SERVICE_REQUESTS_PER_SECOND_EXCEEDS_ERROR: "너무 빨리 불러서 서버가 잠깐 막았어요. 몇 초 뒤 다시 눌러 주세요",
+    DEADLINE_HAS_EXPIRED_ERROR: "인증키 사용기간이 끝났어요"
+  })[m] || "오류";
+}
+function status(el, msg, kind){ el.style.display = "block"; el.className = "status" + (kind ? " " + kind : ""); el.textContent = msg; }
+
+const won = v => (v === "" || v == null || isNaN(+v)) ? "-" : Number(v).toLocaleString("ko-KR");
+const pct = (v, d=3) => (v == null || isNaN(v)) ? "-" : v.toFixed(d) + "%";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+// ---------- 공고 검색 ----------
+$("#go").onclick = async () => {
+  const st = $("#st1"); $("#res1").style.display = "none";
+  const t0 = Date.now();
+  if (!hasKey()) {
+    render1(DEMO.rows.map(r => ({ ...r, _ind: new Set(r._ind) })));
+    status(st, "인증키가 없어서 시연용 예시를 보여 드려요. (2026-12-11 마감 전기공사 · 경기 관내 공고 중 일부를 실제로 조회해 담아 둔 것)\n공공데이터포털 인증키를 넣으면 실제 나라장터 데이터로 검색합니다.", "ok");
+    return;
+  }
+  try {
+    const inds = [...$$(".ind:checked").map(x => x.value), ...($("#indEtc").value.trim() ? [$("#indEtc").value.trim()] : [])];
+    const rgns = $$(".rgn:checked").map(x => ({ cd: x.value, nm: x.dataset.n }));
+    if (!inds.length) throw new Error("업종을 하나 이상 골라 주세요.");
+    if (!rgns.length) throw new Error("지역을 하나 이상 골라 주세요.");
+    const d1 = new Date($("#d1").value + "T00:00:00"), d2 = new Date($("#d2").value + "T23:59:59");
+    if (isNaN(d1) || isNaN(d2) || d1 > d2) throw new Error("기간을 확인해 주세요.");
+
+    // 진단 결과: '공고게시일' 기준 검색은 되고, 미래 '개찰일' 검색과 긴 기간 검색은 0건이 나옴.
+    // 그래서 게시일 기준으로 7일씩 잘라 받고, 고른 날짜 종류로 거릅니다.
+    //  - 입력일: 그 기간에 게시된 공고만 바로 받음 (가장 빠름)
+    //  - 투찰마감일·입찰개시일·개찰일: 시작일 21일 전부터 게시된 공고를 받아서 해당 날짜로 거름
+    const kind = $("#dkind").value;
+    const FIELD = { close: "bidClseDt", pub: "bidNtceDt", begin: "bidBeginDt", openg: "opengDt" }[kind];
+    const pubFrom = new Date(d1); if (kind !== "pub") pubFrom.setDate(pubFrom.getDate() - 21); pubFrom.setHours(0,0,0,0);
+    const now = new Date(); const pubTo = d2 < now ? d2 : now;
+    if (pubFrom > pubTo) throw new Error("입력일은 오늘 이후로 검색할 수 없어요.");
+    const chunks = [];
+    for (let s = new Date(pubFrom); s <= pubTo; s.setDate(s.getDate() + 7)) {
+      const e = new Date(s); e.setDate(e.getDate() + 6);
+      chunks.push([new Date(s), e < pubTo ? e : new Date(pubTo)]);
+    }
+
+    const found = new Map(), log = [];
+    // 관내 검색이면 '전국' 공고도 자동으로 받아서, 참가가능지역에 그 시·도(예: 경기도)가 들어 있는 것만 관내로 넣음
+    // (예: 돌마2터널 — 지역제한은 전국이지만 경기 업체 참여 공고)
+    const qRgns = [...rgns];
+    const scope = document.querySelector('input[name=scope]:checked').value;
+    if ((scope === "gw" || scope === "both") && !rgns.some(r => r.cd === "00") && rgns.length) qRgns.push({ cd: "00", nm: "전국(자동)" });
+    // 업종 × 지역 × 7일 묶음을 모두 동시에 요청 (1쪽 먼저 받고, 나머지 쪽도 동시에)
+    let done = 0, todo = 0;
+    const tick = () => status(st, `불러오는 중… ${done}/${todo}회 받음`);
+    const jobs = [];
+    for (const ind of inds) for (const rg of qRgns) {
+      const stat = { ind, rg, total0: 0, hit: 0 };
+      jobs.push(stat);
+      stat.p = Promise.all(chunks.map(async ([cs, ce]) => {
+        const q = page => { todo++; tick(); return call(BID, "getBidPblancListInfoCnstwkPPSSrch02", {
+          numOfRows: 100, pageNo: page, inqryDiv: 1,
+          inqryBgnDt: api12(cs), inqryEndDt: api12(ce, true),
+          indstrytyNm: ind, prtcptLmtRgnCd: rg.cd }).then(r => { done++; tick(); return r; }); };
+        const first = await q(1);
+        stat.total0 += first.total;
+        const more = [];
+        for (let page = 2; page <= Math.min(20, Math.ceil(first.total / 100)); page++) more.push(q(page));
+        const rest = await Promise.all(more);
+        return [first, ...rest].flatMap(r => r.items);
+      })).then(arr => arr.flat());
+    }
+    for (const j of jobs) {
+      const items = await j.p;
+      for (const it of items) {
+        if ((it.ntceKindNm || "").includes("취소")) continue;
+        const dt = new Date((it[FIELD] || "").replace(" ", "T"));
+        if (!(dt >= d1 && dt <= d2)) continue;
+        j.hit++;
+        const k = it.bidNtceNo;
+        const prev = found.get(k);
+        if (!prev || (it.bidNtceOrd || "") > (prev.bidNtceOrd || "")) found.set(k, { ...it, _ind: new Set([j.ind, ...(prev?._ind || [])]), _rg: j.rg.nm });
+        else prev._ind.add(j.ind);
+      }
+      log.push(`· ${j.ind} · ${j.rg.nm}: ${ymd(pubFrom)}~${ymd(pubTo)} 게시 ${j.total0}건 받음 → ${$("#dkind").selectedOptions[0].text.split(" ")[0]} 맞음 ${j.hit}건`);
+    }
+    let rows = [...found.values()];
+
+    // 시·군·구 거르기
+    const sggs = (scope === "both" || scope === "sgg") ? $("#sgg").value.split(/[,，\s]+/).map(s => s.trim()).filter(Boolean) : [];
+    const gw = scope === "gw" || scope === "both";
+    if (scope === "sgg" && !sggs.length) throw new Error("시·군·구 칸에 지역 이름(예: 수원)을 써 주세요.");
+    if ((gw || sggs.length) && rows.length) {
+      const keep = [];
+      const sidoNames = rgns.map(r => r.nm).filter(n => n !== "전국");
+      let nGw = 0, nSgg = 0;
+      // 기억 안 된 공고의 지역을 한꺼번에 동시에 확인
+      const need = rows.filter(r => r._rg !== "전국").filter(r => { try { return !localStorage.getItem(`rgn:${r.bidNtceNo}-${r.bidNtceOrd}`); } catch(e){ return true; } });
+      const mem = {};
+      let rd = 0;
+      await Promise.all(need.map(r => call(BID, "getBidPblancListInfoPrtcptPsblRgn02", { inqryDiv: 2, bidNtceNo: r.bidNtceNo, bidNtceOrd: r.bidNtceOrd, numOfRows: 50, pageNo: 1 })
+        .then(({ items }) => {
+          const names = items.map(x => String(x.prtcptPsblRgnNm || "").trim()).filter(Boolean);
+          const ck = `rgn:${r.bidNtceNo}-${r.bidNtceOrd}`; mem[ck] = names;
+          try { localStorage.setItem(ck, JSON.stringify(names)); } catch(e){}
+          status(st, `참가가능지역 확인 중… ${++rd}/${need.length}`);
+        })));
+      for (let i = 0; i < rows.length; i++) {
+        // '전국'으로 검색한 공고는 지역 확인 없이 그대로 둠 (추가 호출 없음)
+        if (rows[i]._rg === "전국") { keep.push(rows[i]); continue; }
+        // 한 번 확인한 공고의 지역은 이 컴퓨터에 기억해 두고 다시 부르지 않음 (공고 지역은 거의 안 바뀜)
+        const ck = `rgn:${rows[i].bidNtceNo}-${rows[i].bidNtceOrd}`;
+        let names = mem[ck] || null;
+        if (!names) { try { const c = localStorage.getItem(ck); if (c) names = JSON.parse(c); } catch(e){} }
+        names = names || [];
+        rows[i]._rgnNames = names;
+        // 관내 = 참가가능지역이 '경기도'처럼 시·도 이름 그대로인 공고 (시·군·구가 붙지 않은 것)
+        let isGw = names.some(n => sidoNames.includes(n));
+        // 자동으로 받은 전국 공고: 참가가능지역에 시·도가 없으면 공사현장이 그 시·도인지로 판단
+        if (rows[i]._rg === "전국(자동)") {
+          const site = rows[i].cnstrtsiteRgnNm || "";
+          const bySite = sidoNames.some(s => site.startsWith(s) || site.startsWith(s.slice(0, 2)));
+          if (!isGw && bySite) { isGw = true; rows[i]._why = "현장: " + site; }
+          else if (isGw) rows[i]._why = "전국 + 참가가능지역";
+          if (!isGw) { continue; }
+        }
+        const isSgg = sggs.length && names.some(n => sggs.some(s => n.includes(s)));
+        if (gw && isGw) { keep.push(rows[i]); nGw++; }
+        else if (isSgg) { keep.push(rows[i]); nSgg++; }
+      }
+      log.push(`· 참가가능지역 확인: 관내 ${nGw}건${sggs.length ? `, ${sggs.join("·")} ${nSgg}건` : ""}, 제외 ${rows.length - keep.length}건`);
+      // 제외된 공고들의 참가가능지역 이름 모양을 모아서 보여줌 (관내 판단 맞추기용)
+      const pat = {};
+      rows.filter(r => !keep.includes(r)).forEach(r => { const k = (r._rgnNames || []).join(" + ") || "(지역 정보 없음)"; (pat[k] = pat[k] || []).push(r.bidNtceNm); });
+      Object.entries(pat).sort((a, b) => b[1].length - a[1].length).slice(0, 15)
+        .forEach(([k, v]) => log.push(`   제외: [${k}] ${v.length}건 — 예) ${v[0]}`));
+      rows = keep;
+    }
+
+    rows.sort((a, b) => (a.bidClseDt || "").localeCompare(b.bidClseDt || ""));
+    render1(rows);
+    status(st, `완료! ${rows.length}건을 찾았어요. (${((Date.now() - t0) / 1000).toFixed(1)}초)\n` + log.join("\n"), rows.length ? "ok" : "");
+  } catch (e) { status(st, e.message, "err"); }
+};
+
+// ---------- 연결 진단: 서버가 실제로 뭐라고 답하는지 그대로 보여줌 ----------
+$("#diag").onclick = async () => {
+  const st = $("#st1");
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  const tests = [
+    ["A. 어제 게시된 공사공고 (기본 목록)", "getBidPblancListInfoCnstwk02", { numOfRows: 2, pageNo: 1, inqryDiv: 1, inqryBgnDt: api12(y), inqryEndDt: api12(y, true) }],
+    ["B. 어제 게시된 공사공고 (검색조건 목록)", "getBidPblancListInfoCnstwkPPSSrch02", { numOfRows: 2, pageNo: 1, inqryDiv: 1, inqryBgnDt: api12(y), inqryEndDt: api12(y, true) }],
+    ["C. B + 업종 '전기' + 경기", "getBidPblancListInfoCnstwkPPSSrch02", { numOfRows: 2, pageNo: 1, inqryDiv: 1, inqryBgnDt: api12(y), inqryEndDt: api12(y, true), indstrytyNm: "전기", prtcptLmtRgnCd: "41" }]
+  ];
+  const out = [];
+  for (const [name, op, p] of tests) {
+    status(st, "진단 중… " + name);
+    let line;
+    try { const { total } = await call(BID, op, p); line = `${name}: ${total}건`; }
+    catch (e) { line = `${name}: 오류 - ${e.message}`; }
+    out.push(line + "\n   서버 원문: " + String(window._raw || "").replace(/\s+/g, " ").slice(0, 260));
+  }
+  status(st, out.join("\n\n"));
+};
+
+function render1(rows){
+  $("#res1").style.display = "block";
+  $("#cnt1").textContent = `총 공고수: ${rows.length}건`;
+  $("#tb1").innerHTML = rows.map((it, i) => `
+    <tr>
+      <td class="c">${rows.length - i}</td>
+      <td><a href="${esc(it.bidNtceDtlUrl || it.bidNtceUrl)}" target="_blank" rel="noopener">${esc(it.bidNtceNm)}</a>
+          <span class="sub">${esc(it.bidNtceNo)}-${esc(it.bidNtceOrd)} · ${esc(it.cntrctCnclsMthdNm || "")} · 입력 ${esc((it.bidNtceDt || "").slice(2,10))}</span></td>
+      <td class="c">${[...it._ind].map(x => `<span class="pill">${esc(x)}</span>`).join("")}
+          <span class="sub blue">${esc((it._rgnNames && it._rgnNames.length ? it._rgnNames.join(", ") : it._rg))}</span>
+          ${it._why ? `<span class="sub" style="color:#8a1c1c">전국 공고 · ${esc(it._why)}</span>` : ""}
+          ${[it.jntcontrctDutyRgnNm1, it.jntcontrctDutyRgnNm2, it.jntcontrctDutyRgnNm3].filter(Boolean).length
+            ? `<span class="sub" style="color:#8a1c1c">공동의무: ${esc([it.jntcontrctDutyRgnNm1, it.jntcontrctDutyRgnNm2, it.jntcontrctDutyRgnNm3].filter(Boolean).join(", "))}</span>` : ""}</td>
+      <td>${esc(it.ntceInsttNm)}<span class="sub blue">${esc(it.dminsttNm)}</span></td>
+      <td class="r">${won(it.presmptPrce)}</td>
+      <td class="c">${it.sucsfbidLwltRate ? esc(it.sucsfbidLwltRate) + "%" : "-"}</td>
+      <td class="c">${esc((it.opengDt || "").slice(2,16))}<span class="sub red">${esc((it.bidClseDt || "").slice(2,16))}</span></td>
+      <td class="c"><button class="sm" onclick="goAnalyze('${esc(it.bidNtceNo)}','${esc(it.bidNtceOrd)}')">분석</button></td>
+    </tr>`).join("") || `<tr><td colspan="8" class="c hint" style="padding:24px">조건에 맞는 공고가 없어요.</td></tr>`;
+}
+
+// ---------- 개찰결과 · 사정률 ----------
+function goAnalyze(no, ord){
+  $("#bno").value = no; $("#bord").value = ord || "";
+  $$(".tab")[1].click(); $("#go2").click();
+}
+function render2(Pitems, bidders, no, ord){
+    const p0 = Pitems[0] || {};
+    const bss = +p0.bssamt, pln = +p0.plnprc;
+    const rate = bss && pln ? pln / bss * 100 : NaN;
+    $("#t2").textContent = `${p0.bidNtceNm || no} (${no}-${p0.bidNtceOrd || ord || ""})`;
+    $("#stats2").innerHTML = [
+      ["기초금액", won(bss) + "원"],
+      ["예정가격", won(pln) + "원"],
+      ["사정률 (예정 ÷ 기초)", pct(rate, 4)],
+      ["1순위 업체", esc(bidders.find(b => String(b.opengRank) === "1")?.prcbdrNm || "-")],
+      ["참여업체 수", bidders.length.toLocaleString() + "개"],
+      ["실개찰일시", esc(p0.rlOpengDt || "-")]
+    ].map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+
+    const pre = [...Pitems].sort((a, b) => +a.compnoRsrvtnPrceSno - +b.compnoRsrvtnPrceSno);
+    $("#tbP").innerHTML = pre.map(x => `
+      <tr class="${x.drwtYn === "Y" ? "pick" : ""}">
+        <td class="c">${esc(x.compnoRsrvtnPrceSno)}</td>
+        <td class="r">${won(x.bsisPlnprc)}</td>
+        <td class="r">${pct(+x.bsisPlnprc / bss * 100, 4)}</td>
+        <td class="c">${x.drwtYn === "Y" ? "추첨 (" + esc(x.drwtNum) + "회)" : esc(x.drwtNum ? x.drwtNum + "회" : "")}</td>
+      </tr>`).join("") || `<tr><td colspan="4" class="c hint">복수예가 정보가 없어요</td></tr>`;
+
+    bidders.sort((a, b) => (+a.opengRank || 1e9) - (+b.opengRank || 1e9));
+    $("#nb").textContent = bidders.length + "개";
+    $("#tbB").innerHTML = bidders.slice(0, 300).map(b => `
+      <tr class="${String(b.opengRank) === "1" ? "pick" : ""}">
+        <td class="c">${esc(b.opengRank || "-")}</td>
+        <td>${esc(b.prcbdrNm)}<span class="sub">${esc(b.prcbdrCeoNm || "")}</span></td>
+        <td class="c">${esc(b.prcbdrBizno)}</td>
+        <td class="r">${won(b.bidprcAmt)}</td>
+        <td class="r">${b.bidprcrt ? esc(b.bidprcrt) + "%" : "-"}</td>
+        <td class="r">${bss ? pct(+b.bidprcAmt / bss * 100, 3) : "-"}</td>
+      </tr>`).join("") + (bidders.length > 300 ? `<tr><td colspan="6" class="c hint">위 300개만 보여 줍니다 (전체 ${bidders.length}개)</td></tr>` : "");
+
+    $("#res2").style.display = "block";
+}
+$("#go2").onclick = async () => {
+  const st = $("#st2"); $("#res2").style.display = "none";
+  if (!hasKey()) { $("#bno").value = "DEMO0000001"; $("#bord").value = ""; render2(DEMO.pre, DEMO.bid, "DEMO0000001", ""); status(st, "인증키가 없어서 가상의 예시 개찰결과를 보여 드려요. 업체명·금액은 모두 예시입니다.", "ok"); return; }
+  try {
+    const no = $("#bno").value.trim(); const ord = $("#bord").value.trim();
+    if (!no) throw new Error("공고번호를 넣어 주세요.");
+    status(st, "복수예가 불러오는 중…");
+    const P = await call(AWD, "getOpengResultListInfoCnstwkPreparPcDetail", { inqryDiv: 2, bidNtceNo: no, bidNtceOrd: ord, numOfRows: 50, pageNo: 1 });
+    status(st, "참여업체 투찰 불러오는 중…");
+    let bidders = [];
+    for (let page = 1; page <= 20; page++) {
+      const B = await call(AWD, "getOpengResultListInfoOpengCompt", { bidNtceNo: no, bidNtceOrd: ord, numOfRows: 500, pageNo: page });
+      bidders = bidders.concat(B.items);
+      if (page * 500 >= B.total || !B.items.length) break;
+    }
+    if (!P.items.length && !bidders.length) throw new Error("결과가 없어요. 아직 개찰 전이거나, 공고번호·차수를 확인해 주세요.\n(공사 공고만 지원하는 시험 버전입니다)");
+
+    render2(P.items, bidders, no, ord);
+    status(st, "완료!", "ok");
+  } catch (e) { status(st, e.message, "err"); }
+};
+</script>
+</body>
+</html>
