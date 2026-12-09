@@ -189,6 +189,7 @@
         <span class="lbl">공고번호</span>
         <input id="bno" type="text" placeholder="예: R26BK01882599" style="width:220px">
         <input id="bord" type="text" placeholder="차수 (비우면 자동)" style="width:140px">
+        <button onclick="history.back()" title="공고 검색 결과로 돌아가기">← 검색 결과로</button>
         <button id="go2" class="main">불러오기</button>
         <button id="saveBtn" style="display:none" title="인증키 없이도 볼 수 있게, 이 결과를 파일로 저장합니다">교수님용으로 저장</button>
       </div>
@@ -243,10 +244,26 @@ function saveKey(){ try { if ($("#remember").checked) localStorage.setItem("g2bK
 $("#remember").addEventListener("change", saveKey);
 
 // ---------- 탭 ----------
-$$(".tab").forEach(t => t.onclick = () => {
-  $$(".tab").forEach(x => x.classList.toggle("on", x === t));
-  $$(".panel").forEach(p => p.classList.toggle("on", p.id === t.dataset.t));
+// 탭 전환 + 브라우저 [뒤로가기] 지원: 탭을 바꿀 때마다 방문 기록을 남김
+function showTab(id){
+  $$(".tab").forEach(x => x.classList.toggle("on", x.dataset.t === id));
+  $$(".panel").forEach(p => p.classList.toggle("on", p.id === id));
+}
+let lastScroll = {};
+function goTab(id){
+  const cur = document.querySelector(".tab.on").dataset.t;
+  if (cur === id) return;
+  lastScroll[cur] = window.scrollY;
+  history.pushState({ t: id }, "", "#" + (id === "p2" ? "result" : "search"));
+  showTab(id);
+}
+$$(".tab").forEach(t => t.onclick = () => goTab(t.dataset.t));
+window.addEventListener("popstate", e => {
+  const id = (e.state && e.state.t) || (location.hash === "#result" ? "p2" : "p1");
+  showTab(id);
+  setTimeout(() => window.scrollTo(0, lastScroll[id] || 0), 0);
 });
+try { history.replaceState({ t: "p1" }, "", location.pathname + location.search); } catch(e){}
 
 // ---------- 날짜 ----------
 const pad = n => String(n).padStart(2, "0");
@@ -522,7 +539,7 @@ function render1(rows){
 // ---------- 개찰결과 · 사정률 ----------
 function goAnalyze(no, ord){
   $("#bno").value = no; $("#bord").value = ord || "";
-  $$(".tab")[1].click(); $("#go2").click();
+  goTab("p2"); window.scrollTo(0, 0); $("#go2").click();
 }
 function render2(Pitems, bidders, no, ord, extra = {}){
     const p0 = Pitems[0] || {};
