@@ -75,6 +75,10 @@
   .modal .bot input{accent-color:#1f2f6b}
   .modal li{border-bottom-color:#eef0f7}
   .modal .bot{display:flex;justify-content:space-between;align-items:center;padding:8px 18px 12px;gap:10px;flex-wrap:wrap}
+  .viz{margin:4px 0 18px}.vbox{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff}
+  .vbox h2{font-size:15.5px;margin:0 0 8px}.vbox h2 .hint{font-weight:400;font-size:12.5px}
+  .vtxt{font-size:14px;line-height:1.6;margin-top:6px}.vtxt b{color:var(--navy)}
+  .vtxt .big{font-size:22px;font-weight:800;color:var(--accent)}
   .tblwrap{overflow-x:auto}
   .two{display:grid;grid-template-columns:1fr 1.6fr;gap:16px}
   @media (max-width:900px){.two{grid-template-columns:1fr}}
@@ -195,10 +199,17 @@
       <div class="card">
         <h2 id="t2"></h2>
         <div class="stats" id="stats2"></div>
+        <div class="two viz">
+          <div class="vbox"><h2>경쟁사 투찰 분포 <span class="hint">· 업체들이 어느 투찰률에 몰렸나</span></h2><div id="hist2"></div><div id="histTxt" class="vtxt"></div></div>
+          <div class="vbox"><h2>내가 썼다면 몇 위? <span class="hint">· 이 공고 기준</span></h2>
+            <div class="row" style="margin-top:4px"><input id="calcAmt" type="text" placeholder="투찰금액 (원) 또는 투찰률 (%)" style="width:230px"><button id="calcBtn" class="main" style="padding:8px 18px">계산</button></div>
+            <div id="calcOut" class="vtxt"></div>
+            <h2 style="margin-top:16px">복수예가 그림 <span class="hint">· 100% 선 기준, 뽑힌 4개</span></h2><div id="dots2"></div></div>
+        </div>
         <div class="two">
           <div>
             <h2>복수예가 15개</h2>
-            <div class="tblwrap"><table><thead><tr><th>순번</th><th>예비가격</th><th>사정률</th><th>추첨</th></tr></thead><tbody id="tbP"></tbody></table></div>
+            <div class="tblwrap"><table><thead><tr><th>순번</th><th>예비가격</th><th>사정률</th><th>예정가격 반영</th></tr></thead><tbody id="tbP"></tbody></table></div>
             <div class="hint" style="margin-top:6px">연보라 줄 = 추첨되어 예정가격에 들어간 예가</div>
           </div>
           <div>
@@ -212,6 +223,7 @@
 
 </main>
 
+<script src="key.js"></script>
 <script>
 // 인증키가 없을 때 보여주는 시연용 예시 (공고 목록은 2026-12-09에 실제로 조회한 공개 공고 일부, 개찰결과는 가상의 예시)
 const DEMO = {"rows": [{"bidNtceNm": "서부초 급식실 및 식당 환경개선 전기공사", "bidNtceNo": "R26BK01875189", "bidNtceOrd": "000", "cntrctCnclsMthdNm": "제한경쟁", "ntceInsttNm": "경기도교육청 경기도광주하남교육지원청", "dminsttNm": "경기도교육청 경기도광주하남교육지원청", "presmptPrce": "202399091", "sucsfbidLwltRate": "89.745", "opengDt": "2026-12-11 11:00:00", "bidClseDt": "2026-12-11 10:00:00", "bidNtceDt": "2026-12-03 09:00:00", "_rgnNames": ["경기도"], "_why": "", "_ind": ["전기공사"], "_rg": "경기도", "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01875189&bidPbancOrd=000"}, {"bidNtceNm": "서정고 냉난방개선 전기공사(계속비)", "bidNtceNo": "R26BK01878182", "bidNtceOrd": "000", "cntrctCnclsMthdNm": "제한경쟁", "ntceInsttNm": "경기도교육청 경기도고양교육지원청", "dminsttNm": "경기도교육청 경기도고양교육지원청", "presmptPrce": "195189091", "sucsfbidLwltRate": "89.745", "opengDt": "2026-12-11 11:00:00", "bidClseDt": "2026-12-11 10:00:00", "bidNtceDt": "2026-12-03 09:00:00", "_rgnNames": ["경기도"], "_why": "", "_ind": ["전기공사"], "_rg": "경기도", "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01878182&bidPbancOrd=000"}, {"bidNtceNm": "장곡초 LED조명 교체 전기공사 제한경쟁 입찰공고", "bidNtceNo": "R26BK01878801", "bidNtceOrd": "000", "cntrctCnclsMthdNm": "제한경쟁", "ntceInsttNm": "경기도교육청 경기도시흥교육지원청", "dminsttNm": "경기도교육청 경기도시흥교육지원청", "presmptPrce": "222149091", "sucsfbidLwltRate": "89.745", "opengDt": "2026-12-11 11:00:00", "bidClseDt": "2026-12-11 10:00:00", "bidNtceDt": "2026-12-03 09:00:00", "_rgnNames": ["경기도"], "_why": "", "_ind": ["전기공사"], "_rg": "경기도", "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01878801&bidPbancOrd=000"}, {"bidNtceNm": "2027년 보안등 유지보수공사 1권역(단가계약)", "bidNtceNo": "R26BK01879511", "bidNtceOrd": "000", "cntrctCnclsMthdNm": "수의계약", "ntceInsttNm": "경기도 수원시 팔달구", "dminsttNm": "경기도 수원시 팔달구", "presmptPrce": "81818182", "sucsfbidLwltRate": "89.745", "opengDt": "2026-12-11 11:00:00", "bidClseDt": "2026-12-11 10:00:00", "bidNtceDt": "2026-12-04 09:00:00", "_rgnNames": ["경기도 수원시"], "_why": "", "_ind": ["전기공사"], "_rg": "경기도", "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01879511&bidPbancOrd=000"}, {"bidNtceNm": "돌마2터널(상행) 제연설비 설치공사(전기)", "bidNtceNo": "R26BK01850506", "bidNtceOrd": "000", "cntrctCnclsMthdNm": "일반경쟁", "ntceInsttNm": "경기도 성남시 분당구", "dminsttNm": "경기도 성남시 분당구", "presmptPrce": "1015109091", "sucsfbidLwltRate": "88.745", "opengDt": "2026-12-11 11:00:00", "bidClseDt": "2026-12-11 10:00:00", "bidNtceDt": "2026-11-25 09:00:00", "_rgnNames": [], "_why": "현장: 경기도 성남시 분당구", "_ind": ["전기공사"], "_rg": "경기도", "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01850506&bidPbancOrd=000"}, {"bidNtceNm": "벌원초 냉난방개선 전기공사(계속비)", "bidNtceNo": "R26BK01875905", "bidNtceOrd": "000", "cntrctCnclsMthdNm": "제한경쟁", "ntceInsttNm": "경기도교육청 경기도광주하남교육지원청", "dminsttNm": "경기도교육청 경기도광주하남교육지원청", "presmptPrce": "195915455", "sucsfbidLwltRate": "89.745", "opengDt": "2026-12-11 13:00:00", "bidClseDt": "2026-12-11 11:00:00", "bidNtceDt": "2026-12-03 09:00:00", "_rgnNames": ["경기도"], "_why": "", "_ind": ["전기공사"], "_rg": "경기도", "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01875905&bidPbancOrd=000"}], "pre": [{"compnoRsrvtnPrceSno": "1", "bsisPlnprc": "221070132", "bssamt": "222639000", "drwtNum": "5", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "2", "bsisPlnprc": "219529616", "bssamt": "222639000", "drwtNum": "7", "drwtYn": "Y", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "3", "bsisPlnprc": "223983156", "bssamt": "222639000", "drwtNum": "6", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "4", "bsisPlnprc": "218831306", "bssamt": "222639000", "drwtNum": "6", "drwtYn": "Y", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "5", "bsisPlnprc": "222958549", "bssamt": "222639000", "drwtNum": "5", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "6", "bsisPlnprc": "221442885", "bssamt": "222639000", "drwtNum": "5", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "7", "bsisPlnprc": "218702733", "bssamt": "222639000", "drwtNum": "5", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "8", "bsisPlnprc": "222705219", "bssamt": "222639000", "drwtNum": "6", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "9", "bsisPlnprc": "218520140", "bssamt": "222639000", "drwtNum": "7", "drwtYn": "Y", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "10", "bsisPlnprc": "222048078", "bssamt": "222639000", "drwtNum": "11", "drwtYn": "Y", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "11", "bsisPlnprc": "218808322", "bssamt": "222639000", "drwtNum": "5", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "12", "bsisPlnprc": "218994070", "bssamt": "222639000", "drwtNum": "3", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "13", "bsisPlnprc": "221966801", "bssamt": "222639000", "drwtNum": "4", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "14", "bsisPlnprc": "225549801", "bssamt": "222639000", "drwtNum": "2", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "15", "bsisPlnprc": "219288746", "bssamt": "222639000", "drwtNum": "3", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}], "bid": [{"opengRank": "1", "prcbdrNm": "차오름전력(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00000", "bidprcAmt": "197323047", "bidprcrt": "89.802"}, {"opengRank": "2", "prcbdrNm": "나래전력(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00001", "bidprcAmt": "197337644", "bidprcrt": "89.808"}, {"opengRank": "3", "prcbdrNm": "하늘전기(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00002", "bidprcAmt": "197363971", "bidprcrt": "89.820"}, {"opengRank": "4", "prcbdrNm": "한빛전설(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00003", "bidprcAmt": "197654584", "bidprcrt": "89.952"}, {"opengRank": "5", "prcbdrNm": "바른전력(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00004", "bidprcAmt": "197770245", "bidprcrt": "90.005"}, {"opengRank": "6", "prcbdrNm": "새봄전기(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00005", "bidprcAmt": "197786817", "bidprcrt": "90.013"}, {"opengRank": "7", "prcbdrNm": "아름전설(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00006", "bidprcAmt": "198028242", "bidprcrt": "90.123"}, {"opengRank": "8", "prcbdrNm": "다온전설(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00007", "bidprcAmt": "198129430", "bidprcrt": "90.169"}, {"opengRank": "9", "prcbdrNm": "라온이엔지(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00008", "bidprcAmt": "198510147", "bidprcrt": "90.342"}, {"opengRank": "10", "prcbdrNm": "자연전기(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00009", "bidprcAmt": "198522997", "bidprcrt": "90.348"}, {"opengRank": "11", "prcbdrNm": "마루전기(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00000", "bidprcAmt": "198558366", "bidprcrt": "90.364"}, {"opengRank": "12", "prcbdrNm": "가람전기(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00001", "bidprcAmt": "198795126", "bidprcrt": "90.472"}]};
@@ -250,8 +262,8 @@ setDays(6);
 $("#dkind").onchange = () => setDays(6);
 
 // ---------- 공통 호출 ----------
-// ▼▼▼ 과제 시연용 기본 인증키: 아래 따옴표 "" 사이에 공공데이터포털 인증키를 붙여넣으세요 ▼▼▼
-const DEFAULT_KEY = "73a7806a51126dd52e3623bd874f901e69b69733da2a1280fd9f5d2afc1888c9";
+// ▼▼▼ 과제 시연용 기본 인증키: GitHub 저장소의 key.js 파일에  window.NAKCHAL_KEY = "인증키";  한 줄로 넣어 두면 됨 ▼▼▼
+const DEFAULT_KEY = (window.NAKCHAL_KEY || "").trim();   // key.js 파일에서 읽음 (index.html을 바꿔 올려도 키가 지워지지 않게)
 // ▲▲▲ 칸에 다른 키를 넣으면 그 키를 먼저 씀. 채점이 끝나면 공공데이터포털에서 재발급할 것 ▲▲▲
 const hasKey = () => !!($("#key").value.trim() || DEFAULT_KEY);
 function keyParam(){
@@ -536,7 +548,7 @@ function render2(Pitems, bidders, no, ord, extra = {}){
         <td class="c">${esc(x.compnoRsrvtnPrceSno)}</td>
         <td class="r">${won(x.bsisPlnprc)}</td>
         <td class="r">${pct(+x.bsisPlnprc / bss * 100, 4)}</td>
-        <td class="c">${x.drwtYn === "Y" ? "추첨 (" + esc(x.drwtNum) + "회)" : esc(x.drwtNum ? x.drwtNum + "회" : "")}</td>
+        <td class="c">${x.drwtYn === "Y" ? "<b style='color:var(--accent)'>추첨됨</b>" : ""}</td>
       </tr>`).join("") || `<tr><td colspan="4" class="c hint">복수예가 정보가 없어요</td></tr>`;
 
     bidders.sort((a, b) => (+a.opengRank || 1e9) - (+b.opengRank || 1e9));
@@ -552,6 +564,7 @@ function render2(Pitems, bidders, no, ord, extra = {}){
       </tr>`).join("") + (bidders.length > 300 ? `<tr><td colspan="6" class="c hint">위 300개만 보여 줍니다 (전체 ${bidders.length}개)</td></tr>` : "");
 
     $("#res2").style.display = "block";
+    drawViz(Pitems, bidders, bss, pln);
     // 교수님용 저장을 위해 마지막 결과를 기억 (인증키는 넣지 않음)
     window._last = { no, ord: p0.bidNtceOrd || ord || "", title: p0.bidNtceNm || extra.title || "", bss, opengDt: p0.rlOpengDt || extra.opengDt || "",
       pre: Pitems.map(x => ({ compnoRsrvtnPrceSno: x.compnoRsrvtnPrceSno, bsisPlnprc: x.bsisPlnprc, drwtYn: x.drwtYn, drwtNum: x.drwtNum, bssamt: x.bssamt, plnprc: x.plnprc, bidNtceNm: x.bidNtceNm, rlOpengDt: x.rlOpengDt })),
@@ -617,6 +630,76 @@ $("#go2").onclick = async () => {
 };
 
 
+
+// ---------- 나라장터에 없는 분석: 투찰 분포 · 순위 계산기 · 복수예가 그림 ----------
+const fmt = (v, d=3) => (+v).toFixed(d);
+function drawViz(Pitems, bidders, bss, pln){
+  const all = bidders.map(b => ({ r: +b.bidprcrt, amt: +b.bidprcAmt, rank: +b.opengRank || 0, nm: b.prcbdrNm })).filter(b => b.r > 0);
+  const ranked = all.filter(b => b.rank > 0);
+  window._calc = { pln, bss, ranked, all };
+  // 1) 분포 그래프
+  const H = $("#hist2"), T = $("#histTxt");
+  if (all.length < 3) { H.innerHTML = '<div class="hint">투찰률 정보가 있는 업체가 적어서 그래프를 그릴 수 없어요.</div>'; T.innerHTML = ""; }
+  else {
+    const v = all.map(b => b.r).sort((a, b) => a - b);
+    const q = p => v[Math.min(v.length - 1, Math.max(0, Math.round(p * (v.length - 1))))];
+    let lo = q(0.03), hi = q(0.97); if (hi - lo < 0.3) { const m = (lo + hi) / 2; lo = m - 0.15; hi = m + 0.15; }
+    const n = Math.max(10, Math.min(40, Math.round(Math.sqrt(v.length) * 2.5)));
+    const w = (hi - lo) / n, cnt = Array(n).fill(0);
+    v.forEach(x => { if (x >= lo && x <= hi) cnt[Math.min(n - 1, Math.floor((x - lo) / w))]++; });
+    const max = Math.max(...cnt), W = 560, Hh = 170, pad = 26, bw = (W - pad * 2) / n;
+    const r1 = ranked.find(b => b.rank === 1);
+    const r1bin = r1 && r1.r >= lo && r1.r <= hi ? Math.min(n - 1, Math.floor((r1.r - lo) / w)) : -1;
+    const peak = cnt.indexOf(max);
+    let bars = "";
+    cnt.forEach((c, i) => {
+      const h = max ? (c / max) * (Hh - 40) : 0, x = pad + i * bw, y = Hh - 22 - h;
+      const col = i === r1bin ? "#ffb400" : i === peak ? "var(--accent)" : "#c9a9dd";
+      bars += `<rect x="${x + 1}" y="${y}" width="${Math.max(1, bw - 2)}" height="${h}" rx="2" fill="${col}"><title>${fmt(lo + i * w)}~${fmt(lo + (i + 1) * w)}% : ${c}개</title></rect>`;
+    });
+    const ax = [lo, (lo + hi) / 2, hi].map((x, k) => `<text x="${pad + (W - pad * 2) * k / 2}" y="${Hh - 6}" font-size="11" text-anchor="${["start", "middle", "end"][k]}" fill="#6b7685">${fmt(x)}%</text>`).join("");
+    H.innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" width="100%" role="img" aria-label="투찰률 분포"><line x1="${pad}" y1="${Hh - 22}" x2="${W - pad}" y2="${Hh - 22}" stroke="#d8cde3"/>${bars}${ax}</svg>
+      <div class="hint" style="font-size:12px">진보라 = 가장 많이 몰린 구간 · 노랑 = 1순위가 들어간 구간 · 가로축 = 투찰률(예정가격 대비)</div>`;
+    // 비어 있던 구간: 가장 많이 몰린 구간 근처에서 업체가 없거나 가장 적은 연속 구간
+    let best = null;
+    for (let i = 0; i < n; i++) if (cnt[i] === 0) { let j = i; while (j + 1 < n && cnt[j + 1] === 0) j++; if (!best || j - i > best[1] - best[0]) best = [i, j]; i = j; }
+    const out = v.length - cnt.reduce((a, b) => a + b, 0);
+    T.innerHTML = `가장 몰린 구간: <b>${fmt(lo + peak * w)} ~ ${fmt(lo + (peak + 1) * w)}%</b> (${max}개 업체)<br>` +
+      (r1 ? `1순위 <b>${esc(r1.nm)}</b>: 투찰률 <b>${fmt(r1.r)}%</b><br>` : "") +
+      (best ? `업체가 한 곳도 없던 구간: <b>${fmt(lo + best[0] * w)} ~ ${fmt(lo + (best[1] + 1) * w)}%</b>` : `그래프 범위 안에 비어 있는 구간은 없었어요 (모든 구간에 업체가 있음)`) +
+      `<br><span class="hint">참여 ${all.length.toLocaleString()}개 중 그래프 범위 밖 ${out}개는 생략</span>`;
+  }
+  $("#calcOut").innerHTML = ranked.length ? `<span class="hint">이 공고에 투찰했다면 몇 위였을지 계산해요. 예) ${won(Math.round(ranked[0].amt))} 또는 ${fmt(ranked[0].r)}</span>` : '<span class="hint">순위 정보가 없어 계산할 수 없어요.</span>';
+  // 3) 복수예가 그림
+  const D = $("#dots2");
+  const pre = Pitems.filter(x => +x.bsisPlnprc && bss).map(x => ({ r: +x.bsisPlnprc / bss * 100, on: x.drwtYn === "Y", no: x.compnoRsrvtnPrceSno }));
+  if (!pre.length) { D.innerHTML = '<div class="hint">이 공고는 나라장터가 복수예가를 주지 않아요.</div>'; return; }
+  const rate = pln / bss * 100;
+  const mn = Math.min(98, ...pre.map(p => p.r)) - 0.2, mx = Math.max(102, ...pre.map(p => p.r)) + 0.2;
+  const W = 560, Hh = 120, pad = 20, X = r => pad + (r - mn) / (mx - mn) * (W - pad * 2);
+  let g = `<line x1="${pad}" y1="60" x2="${W - pad}" y2="60" stroke="#d8cde3" stroke-width="2"/>`;
+  g += `<line x1="${X(100)}" y1="28" x2="${X(100)}" y2="92" stroke="#9aa3ad" stroke-dasharray="3 3"/><text x="${X(100)}" y="104" font-size="11" text-anchor="middle" fill="#6b7685">100%</text>`;
+  [98, 99, 101, 102].forEach(t => { if (t > mn && t < mx) g += `<text x="${X(t)}" y="104" font-size="11" text-anchor="middle" fill="#9aa3ad">${t}%</text>`; });
+  pre.sort((a, b) => a.r - b.r).forEach((p, i) => { const y = p.on ? 60 : (i % 2 ? 50 : 70); g += `<circle cx="${X(p.r)}" cy="${y}" r="${p.on ? 7 : 5}" fill="${p.on ? "var(--accent)" : "#fff"}" stroke="${p.on ? "var(--accent)" : "#b7a3c6"}" stroke-width="2"><title>${p.no}번 ${fmt(p.r, 4)}%${p.on ? " (추첨됨)" : ""}</title></circle>`; });
+  g += `<line x1="${X(rate)}" y1="22" x2="${X(rate)}" y2="60" stroke="#ffb400" stroke-width="3"/><text x="${X(rate)}" y="16" font-size="12" font-weight="700" text-anchor="middle" fill="#b37e00">사정률 ${fmt(rate, 4)}%</text>`;
+  D.innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" width="100%" role="img" aria-label="복수예가 위치">${g}</svg>
+    <div class="hint" style="font-size:12px">채운 점 = 추첨된 4개, 빈 점 = 나머지 11개 · 노란 선 = 4개 평균(예정가격)의 사정률</div>`;
+}
+$("#calcBtn").onclick = () => {
+  const c = window._calc, o = $("#calcOut"); if (!c || !c.ranked.length) return;
+  const raw = $("#calcAmt").value.replace(/[,\s원%]/g, ""); const x = +raw;
+  if (!x) { o.innerHTML = '<span class="hint">금액(원)이나 투찰률(%)을 숫자로 넣어 주세요.</span>'; return; }
+  const isRate = x < 200, rate = isRate ? x : x / c.pln * 100, amt = isRate ? Math.round(c.pln * x / 100) : x;
+  const minRanked = Math.min(...c.ranked.map(b => b.r));
+  const r1 = c.ranked.find(b => b.rank === 1) || c.ranked[0];
+  if (rate < minRanked) { o.innerHTML = `투찰률 <b>${fmt(rate)}%</b> (${won(amt)}원)<br>순위가 매겨진 업체 중 가장 낮은 투찰률(${fmt(minRanked)}%)보다 낮아요. <b>낙찰하한율 아래로 빠졌을 가능성</b>이 커요.`; return; }
+  const myRank = 1 + c.ranked.filter(b => b.r < rate).length;
+  const diff = amt - r1.amt;
+  o.innerHTML = `투찰률 <b>${fmt(rate)}%</b> · ${won(amt)}원${c.bss ? ` · 기초금액 대비 ${fmt(amt / c.bss * 100)}%` : ""}<br>
+    이 공고였다면 <span class="big">${myRank}위</span> / ${c.ranked.length.toLocaleString()}개 업체<br>
+    1순위(${esc(r1.nm)})보다 <b>${diff >= 0 ? won(diff) + "원 높음" : won(-diff) + "원 낮음"}</b> <span class="hint">(투찰률 순서로만 본 참고 순위)</span>`;
+};
+$("#calcAmt").addEventListener("keydown", e => { if (e.key === "Enter") $("#calcBtn").click(); });
 // ---------- 교수님용 저장: 지금 결과를 파일로 내려받기 (인증키는 들어가지 않음) ----------
 $("#saveBtn").onclick = () => {
   if (!window._last) return;
