@@ -112,10 +112,10 @@
   <div class="card">
     <h2>① 인증키</h2>
     <div class="row">
-      <input id="key" class="key" type="password" placeholder="공공데이터포털 마이페이지의 일반 인증키(Decoding)를 붙여넣으세요">
+      <input id="key" class="key" type="password" placeholder="비워 두면 기본 인증키로 바로 검색돼요 (본인 키가 있으면 붙여넣기)">
       <label class="chk"><input id="remember" type="checkbox"> 이 컴퓨터에 기억하기</label>
     </div>
-    <div class="hint">인증키는 이 컴퓨터의 브라우저에서만 쓰이고, 나라장터 데이터 서버(apis.data.go.kr) 말고는 어디에도 보내지 않습니다.</div>
+    <div class="hint">인증키 칸을 비워 두면 기본 키로 바로 검색됩니다. 키는 나라장터 데이터 서버(apis.data.go.kr) 말고는 어디에도 보내지 않습니다.</div>
   </div>
 
   <div class="tabs">
@@ -168,7 +168,7 @@
     </div>
     <div class="card" id="res1" style="display:none">
       <div class="row" style="justify-content:space-between;margin-top:0">
-        <b id="cnt1"></b>
+        <span><b id="cnt1"></b> <button id="saveBtn1" class="sm" style="display:none;margin-left:10px" title="인증키 없이도 볼 수 있게, 이 검색 결과를 파일로 저장합니다">교수님용으로 저장</button></span>
         <span class="hint">공고명을 누르면 나라장터 공고로, [분석]을 누르면 개찰결과 탭으로 갑니다.</span>
       </div>
       <div class="tblwrap"><table>
@@ -217,6 +217,8 @@
 const DEMO = {"rows": [{"bidNtceNm": "서부초 급식실 및 식당 환경개선 전기공사", "bidNtceNo": "R26BK01875189", "bidNtceOrd": "000", "cntrctCnclsMthdNm": "제한경쟁", "ntceInsttNm": "경기도교육청 경기도광주하남교육지원청", "dminsttNm": "경기도교육청 경기도광주하남교육지원청", "presmptPrce": "202399091", "sucsfbidLwltRate": "89.745", "opengDt": "2026-12-11 11:00:00", "bidClseDt": "2026-12-11 10:00:00", "bidNtceDt": "2026-12-03 09:00:00", "_rgnNames": ["경기도"], "_why": "", "_ind": ["전기공사"], "_rg": "경기도", "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01875189&bidPbancOrd=000"}, {"bidNtceNm": "서정고 냉난방개선 전기공사(계속비)", "bidNtceNo": "R26BK01878182", "bidNtceOrd": "000", "cntrctCnclsMthdNm": "제한경쟁", "ntceInsttNm": "경기도교육청 경기도고양교육지원청", "dminsttNm": "경기도교육청 경기도고양교육지원청", "presmptPrce": "195189091", "sucsfbidLwltRate": "89.745", "opengDt": "2026-12-11 11:00:00", "bidClseDt": "2026-12-11 10:00:00", "bidNtceDt": "2026-12-03 09:00:00", "_rgnNames": ["경기도"], "_why": "", "_ind": ["전기공사"], "_rg": "경기도", "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01878182&bidPbancOrd=000"}, {"bidNtceNm": "장곡초 LED조명 교체 전기공사 제한경쟁 입찰공고", "bidNtceNo": "R26BK01878801", "bidNtceOrd": "000", "cntrctCnclsMthdNm": "제한경쟁", "ntceInsttNm": "경기도교육청 경기도시흥교육지원청", "dminsttNm": "경기도교육청 경기도시흥교육지원청", "presmptPrce": "222149091", "sucsfbidLwltRate": "89.745", "opengDt": "2026-12-11 11:00:00", "bidClseDt": "2026-12-11 10:00:00", "bidNtceDt": "2026-12-03 09:00:00", "_rgnNames": ["경기도"], "_why": "", "_ind": ["전기공사"], "_rg": "경기도", "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01878801&bidPbancOrd=000"}, {"bidNtceNm": "2027년 보안등 유지보수공사 1권역(단가계약)", "bidNtceNo": "R26BK01879511", "bidNtceOrd": "000", "cntrctCnclsMthdNm": "수의계약", "ntceInsttNm": "경기도 수원시 팔달구", "dminsttNm": "경기도 수원시 팔달구", "presmptPrce": "81818182", "sucsfbidLwltRate": "89.745", "opengDt": "2026-12-11 11:00:00", "bidClseDt": "2026-12-11 10:00:00", "bidNtceDt": "2026-12-04 09:00:00", "_rgnNames": ["경기도 수원시"], "_why": "", "_ind": ["전기공사"], "_rg": "경기도", "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01879511&bidPbancOrd=000"}, {"bidNtceNm": "돌마2터널(상행) 제연설비 설치공사(전기)", "bidNtceNo": "R26BK01850506", "bidNtceOrd": "000", "cntrctCnclsMthdNm": "일반경쟁", "ntceInsttNm": "경기도 성남시 분당구", "dminsttNm": "경기도 성남시 분당구", "presmptPrce": "1015109091", "sucsfbidLwltRate": "88.745", "opengDt": "2026-12-11 11:00:00", "bidClseDt": "2026-12-11 10:00:00", "bidNtceDt": "2026-11-25 09:00:00", "_rgnNames": [], "_why": "현장: 경기도 성남시 분당구", "_ind": ["전기공사"], "_rg": "경기도", "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01850506&bidPbancOrd=000"}, {"bidNtceNm": "벌원초 냉난방개선 전기공사(계속비)", "bidNtceNo": "R26BK01875905", "bidNtceOrd": "000", "cntrctCnclsMthdNm": "제한경쟁", "ntceInsttNm": "경기도교육청 경기도광주하남교육지원청", "dminsttNm": "경기도교육청 경기도광주하남교육지원청", "presmptPrce": "195915455", "sucsfbidLwltRate": "89.745", "opengDt": "2026-12-11 13:00:00", "bidClseDt": "2026-12-11 11:00:00", "bidNtceDt": "2026-12-03 09:00:00", "_rgnNames": ["경기도"], "_why": "", "_ind": ["전기공사"], "_rg": "경기도", "bidNtceDtlUrl": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01875905&bidPbancOrd=000"}], "pre": [{"compnoRsrvtnPrceSno": "1", "bsisPlnprc": "221070132", "bssamt": "222639000", "drwtNum": "5", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "2", "bsisPlnprc": "219529616", "bssamt": "222639000", "drwtNum": "7", "drwtYn": "Y", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "3", "bsisPlnprc": "223983156", "bssamt": "222639000", "drwtNum": "6", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "4", "bsisPlnprc": "218831306", "bssamt": "222639000", "drwtNum": "6", "drwtYn": "Y", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "5", "bsisPlnprc": "222958549", "bssamt": "222639000", "drwtNum": "5", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "6", "bsisPlnprc": "221442885", "bssamt": "222639000", "drwtNum": "5", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "7", "bsisPlnprc": "218702733", "bssamt": "222639000", "drwtNum": "5", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "8", "bsisPlnprc": "222705219", "bssamt": "222639000", "drwtNum": "6", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "9", "bsisPlnprc": "218520140", "bssamt": "222639000", "drwtNum": "7", "drwtYn": "Y", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "10", "bsisPlnprc": "222048078", "bssamt": "222639000", "drwtNum": "11", "drwtYn": "Y", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "11", "bsisPlnprc": "218808322", "bssamt": "222639000", "drwtNum": "5", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "12", "bsisPlnprc": "218994070", "bssamt": "222639000", "drwtNum": "3", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "13", "bsisPlnprc": "221966801", "bssamt": "222639000", "drwtNum": "4", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "14", "bsisPlnprc": "225549801", "bssamt": "222639000", "drwtNum": "2", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}, {"compnoRsrvtnPrceSno": "15", "bsisPlnprc": "219288746", "bssamt": "222639000", "drwtNum": "3", "drwtYn": "N", "plnprc": "219732285", "bidNtceNm": "[예시] ○○초 냉난방개선 전기공사", "bidNtceNo": "DEMO0000001", "bidNtceOrd": "000", "rlOpengDt": "2026-12-11 11:00:00"}], "bid": [{"opengRank": "1", "prcbdrNm": "차오름전력(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00000", "bidprcAmt": "197323047", "bidprcrt": "89.802"}, {"opengRank": "2", "prcbdrNm": "나래전력(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00001", "bidprcAmt": "197337644", "bidprcrt": "89.808"}, {"opengRank": "3", "prcbdrNm": "하늘전기(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00002", "bidprcAmt": "197363971", "bidprcrt": "89.820"}, {"opengRank": "4", "prcbdrNm": "한빛전설(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00003", "bidprcAmt": "197654584", "bidprcrt": "89.952"}, {"opengRank": "5", "prcbdrNm": "바른전력(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00004", "bidprcAmt": "197770245", "bidprcrt": "90.005"}, {"opengRank": "6", "prcbdrNm": "새봄전기(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00005", "bidprcAmt": "197786817", "bidprcrt": "90.013"}, {"opengRank": "7", "prcbdrNm": "아름전설(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00006", "bidprcAmt": "198028242", "bidprcrt": "90.123"}, {"opengRank": "8", "prcbdrNm": "다온전설(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00007", "bidprcAmt": "198129430", "bidprcrt": "90.169"}, {"opengRank": "9", "prcbdrNm": "라온이엔지(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00008", "bidprcAmt": "198510147", "bidprcrt": "90.342"}, {"opengRank": "10", "prcbdrNm": "자연전기(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00009", "bidprcAmt": "198522997", "bidprcrt": "90.348"}, {"opengRank": "11", "prcbdrNm": "마루전기(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00000", "bidprcAmt": "198558366", "bidprcrt": "90.364"}, {"opengRank": "12", "prcbdrNm": "가람전기(예시)", "prcbdrCeoNm": "", "prcbdrBizno": "000-00-00001", "bidprcAmt": "198795126", "bidprcrt": "90.472"}]};
 // 교수님용으로 저장해 둔 실제 개찰결과 (나라장터 공개 데이터, 인증키 없음)
 const SAVED = [];
+// 교수님용으로 저장해 둔 실제 공고검색 결과
+const SAVED_SEARCH = null;
 const BID = "https://apis.data.go.kr/1230000/ad/BidPublicInfoService02/";
 const AWD = "https://apis.data.go.kr/1230000/as/ScsbidInfoService/";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -248,9 +250,12 @@ setDays(6);
 $("#dkind").onchange = () => setDays(6);
 
 // ---------- 공통 호출 ----------
-const hasKey = () => !!$("#key").value.trim();
+// ▼▼▼ 과제 시연용 기본 인증키: 아래 따옴표 "" 사이에 공공데이터포털 인증키를 붙여넣으세요 ▼▼▼
+const DEFAULT_KEY = "";
+// ▲▲▲ 칸에 다른 키를 넣으면 그 키를 먼저 씀. 채점이 끝나면 공공데이터포털에서 재발급할 것 ▲▲▲
+const hasKey = () => !!($("#key").value.trim() || DEFAULT_KEY);
 function keyParam(){
-  const k = $("#key").value.trim();
+  const k = $("#key").value.trim() || DEFAULT_KEY;
   if (!k) throw new Error("인증키를 먼저 넣어 주세요.");
   saveKey();
   return k.includes("%") ? k : encodeURIComponent(k);   // Encoding 키를 넣어도 동작
@@ -319,6 +324,11 @@ $("#go").onclick = async () => {
   const st = $("#st1"); $("#res1").style.display = "none";
   const t0 = Date.now();
   if (!hasKey()) {
+    if (SAVED_SEARCH) {
+      render1(SAVED_SEARCH.rows.map(r => ({ ...r, _ind: new Set(r._ind || []) })));
+      status(st, `저장해 둔 실제 나라장터 검색 결과예요 (${SAVED_SEARCH.when} 조회).\n조건: ${SAVED_SEARCH.cond}\n인증키를 넣으면 지금 시점의 공고로 새로 검색합니다.`, "ok");
+      return;
+    }
     render1(DEMO.rows.map(r => ({ ...r, _ind: new Set(r._ind) })));
     status(st, "인증키가 없어서 시연용 예시를 보여 드려요. (2026-12-11 마감 전기공사 · 경기 관내 공고 중 일부를 실제로 조회해 담아 둔 것)\n공공데이터포털 인증키를 넣으면 실제 나라장터 데이터로 검색합니다.", "ok");
     return;
@@ -441,6 +451,16 @@ $("#go").onclick = async () => {
 
     rows.sort((a, b) => (a.bidClseDt || "").localeCompare(b.bidClseDt || ""));
     render1(rows);
+    const scopeNm = { gw: "관내만", both: "관내 + 시·군·구", sgg: "시·군·구만", all: "거르지 않음" }[scope] || "";
+    window._lastSearch = {
+      when: new Date().toLocaleString("ko-KR"),
+      cond: `업종 ${inds.join("·")} / 지역 ${rgns.map(r => r.nm).join("·")} / 범위 ${scopeNm}${sggs.length ? " (" + sggs.join("·") + ")" : ""} / ${$("#dkind").selectedOptions[0].text} ${$("#d1").value}~${$("#d2").value}`,
+      rows: rows.map(r => ({ bidNtceNm: r.bidNtceNm, bidNtceNo: r.bidNtceNo, bidNtceOrd: r.bidNtceOrd, cntrctCnclsMthdNm: r.cntrctCnclsMthdNm, bidNtceDt: r.bidNtceDt,
+        ntceInsttNm: r.ntceInsttNm, dminsttNm: r.dminsttNm, presmptPrce: r.presmptPrce, sucsfbidLwltRate: r.sucsfbidLwltRate, opengDt: r.opengDt, bidClseDt: r.bidClseDt,
+        bidNtceDtlUrl: r.bidNtceDtlUrl, _ind: [...r._ind], _rg: r._rg, _rgnNames: r._rgnNames || [], _why: r._why || "",
+        jntcontrctDutyRgnNm1: r.jntcontrctDutyRgnNm1 || "", jntcontrctDutyRgnNm2: r.jntcontrctDutyRgnNm2 || "", jntcontrctDutyRgnNm3: r.jntcontrctDutyRgnNm3 || "" }))
+    };
+    $("#saveBtn1").style.display = rows.length ? "inline-block" : "none";
     status(st, `완료! ${rows.length}건을 찾았어요. (${((Date.now() - t0) / 1000).toFixed(1)}초)\n` + log.join("\n"), rows.length ? "ok" : "");
   } catch (e) { status(st, e.message, "err"); }
 };
@@ -604,6 +624,14 @@ $("#saveBtn").onclick = () => {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob); a.download = `개찰결과_${window._last.no}.json`; a.click();
   status($("#st2"), `저장했어요: 개찰결과_${window._last.no}.json (다운로드 폴더). 이 파일을 Claude에게 보내 주면 교수님도 보실 수 있게 홈페이지에 넣어 드려요.`, "ok");
+};
+
+$("#saveBtn1").onclick = () => {
+  if (!window._lastSearch) return;
+  const blob = new Blob([JSON.stringify(window._lastSearch)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "공고검색결과.json"; a.click();
+  status($("#st1"), "저장했어요: 공고검색결과.json (다운로드 폴더). 이 파일을 Claude에게 보내 주면 교수님도 보실 수 있게 홈페이지에 넣어 드려요.", "ok");
 };
 // ---------- 투찰 10원칙 팝업 ----------
 function openTen(){ $("#ten").classList.add("on"); }
